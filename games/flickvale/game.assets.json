@@ -1,0 +1,15 @@
+{
+  "styleId": "bright-fantasy-idle.v1",
+  "status": "Alternate visual studies only",
+  "assets": [
+    "font.nunito"
+  ],
+  "files": [
+    {
+      "id": "font.nunito",
+      "file": "Nunito.ttf",
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+      "license": "OFL.txt"
+    }
+  ]
+}
