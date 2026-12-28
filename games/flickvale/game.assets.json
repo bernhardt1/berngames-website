@@ -1,8 +1,18 @@
 {
   "styleId": "bright-fantasy-idle.v1",
-  "status": "Alternate visual studies only",
+  "status": "Browser playtest",
   "assets": [
-    "font.nunito"
+    "font.nunito",
+    "flickvale.capture.charge",
+    "flickvale.capture.drill",
+    "flickvale.capture.gold",
+    "flickvale.capture.helix",
+    "flickvale.capture.ink",
+    "flickvale.capture.kingdom",
+    "flickvale.capture.prism",
+    "flickvale.capture.sands",
+    "flickvale.capture.storm",
+    "flickvale.capture.thaw"
   ],
   "files": [
     {
@@ -10,6 +20,66 @@
       "file": "Nunito.ttf",
       "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
       "license": "OFL.txt"
+    },
+    {
+      "file": "covers/charge.jpg",
+      "id": "flickvale.capture.charge",
+      "sha256": "15cb8ee2e1a6ce28623fc5eafd218950d2d85bc1c998971436fdf609e02811ba",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/drill.jpg",
+      "id": "flickvale.capture.drill",
+      "sha256": "91e8afbed8c11df72d396bfe85160b2018bf143cee4f36d3a087c0918f4e4f9a",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/gold.jpg",
+      "id": "flickvale.capture.gold",
+      "sha256": "44d7d388c35fd564e3f13254ba32cbb8567151d62fa01b1add0ee7b80ba1db81",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/helix.jpg",
+      "id": "flickvale.capture.helix",
+      "sha256": "8801c2f3f8b74143d10264a2f61a76be237bee9fb8bf5f66924f498627df8a51",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/ink.jpg",
+      "id": "flickvale.capture.ink",
+      "sha256": "489f6401383e7b07862a4ac5e602b84c7512ff007bc17e40f75a9b4f0c5044d9",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/kingdom.jpg",
+      "id": "flickvale.capture.kingdom",
+      "sha256": "bbe76ba6b40dd4ac28a594c9d33f48b846084b048c41c2a0a1dd5ccdd1d2b33d",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/prism.jpg",
+      "id": "flickvale.capture.prism",
+      "sha256": "028ef5ca1c171184f0cf8e3716aa6b368c0a495a980755ca10cea4086985f0fe",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/sands.jpg",
+      "id": "flickvale.capture.sands",
+      "sha256": "d4558423706fb18c379ac5bfde22e82c09f98eed5e7dd6aa8142de92dce2b5e0",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/storm.jpg",
+      "id": "flickvale.capture.storm",
+      "sha256": "994ee9a7f31ef022baaa04da5d220634387ce9f9835810447de32e7f9fc5fd6e",
+      "license": "Bern Games · in-game screenshot"
+    },
+    {
+      "file": "covers/thaw.jpg",
+      "id": "flickvale.capture.thaw",
+      "sha256": "877adb4539c72bc50fb98626fb0442fc2a248085e5005d17361646207807f9fa",
+      "license": "Bern Games · in-game screenshot"
     }
   ]
 }
