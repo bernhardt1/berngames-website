@@ -260,6 +260,31 @@ html,body{overflow:hidden}
 @media(max-height:540px){#audio{display:none}}
 #nav #audio[aria-pressed=true]{color:var(--gold)}
 @media(max-width:370px),(max-height:690px){body[data-view=gold] #unit,body[data-view=thaw] #unit{display:none}}
+#stars{font-size:12px;color:#fff;font-weight:1000;gap:4px;padding:4px 7px;white-space:nowrap}
+#stars svg{color:#aaa8c9}
+.quick{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.quick button.sub{width:auto;flex-grow:1;min-height:38px;padding:8px 10px;font-size:13px;margin:0;border-radius:15px}
+.entry{overflow-wrap:anywhere;background:#ffffff0b;border-radius:14px;padding:12px;margin:6px 0}
+.entry small{color:#fcda76}
+#library.dot::after{content:'';display:block;position:absolute;width:9px;height:9px;background:#ff547d;border:1px solid #181632;border-radius:50%;margin:-19px 0 0 21px}
+@media(max-width:569px),(max-aspect-ratio:1/1){
+ #social button{min-width:36px;width:clamp(36px,10.8vw,46px)}
+ #stars{padding:4px;gap:2px}
+ #nameRow{gap:4px}
+ #name{font-size:clamp(15px,4.9vw,21px)}
+}
+@media(max-width:352px){#stars{font-size:10px;padding:3px}#social{gap:0}#nameRow{gap:3px}#social button{padding:0}}
+#content section[hidden]{display:none}
+#content summary{padding:10px 3px;cursor:pointer;font-weight:900;color:#ffda70}
+#content section .tabs{margin:15px 0 10px}
+.goldPanel{text-align:center}
+.goldPanel h3{color:#ffdc66;font-size:26px;margin:0 0 6px}
+.goldSeal{color:#ffe046;line-height:1.1;font-size:74px;text-shadow:0 4px #ec841b,0 0 30px #ff9d2370}
+@media(prefers-reduced-motion:no-preference){.goldSeal{animation:earn .55s cubic-bezier(.2,.9,.26,1.35)}@keyframes earn{from{transform:scale(.24) rotate(-44deg);opacity:.1}}}
+
+#msg{bottom:calc(28dvh + var(--bot));padding:8px 12px;font-size:14px}
+body:is([data-view=charge],[data-view=prism],[data-view=gold],[data-view=ink],[data-view=helix]) #msg{bottom:calc(12px + var(--bot))}
+#sheetTitle{line-height:1.16}
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -279,6 +304,7 @@ html,body{overflow:hidden}
 <div id="caption"><div id="nameRow"><strong id="name"></strong><button id="stars" title="Goals and perks" aria-label="Goals and perks"></button></div><div id="guide"></div></div>
 <div id="social">
 <button data-icon="heart" id="like" aria-label="Like game" title="Like game"><span>Like</span></button>
+<button data-icon="talk" id="talk" aria-label="Comments and high scores" title="Comments and high scores"><span>Chat</span></button>
 <button data-icon="bookmark" id="save" aria-label="Bookmark game" title="Bookmark game"><span>Save</span></button>
 <button data-icon="share" id="share" aria-label="Share game" title="Share game"><span>Share</span></button>
 </div>
@@ -288,4 +314,4 @@ html,body{overflow:hidden}
 <dialog id="sheet"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script src="play-7d875ec45dd3.js"></script></body></html>
+<script src="play-c5b25f9c017b.js"></script></body></html>
