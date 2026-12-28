@@ -250,6 +250,16 @@ html,body{overflow:hidden}
 .sharePreview img,.sharePreview canvas{width:46%;height:auto;position:static;aspect-ratio:1;max-width:190px;border-radius:18px}
 .shareActions{margin:0 0 10px}.shareActions>*{margin:0;padding:10px 5px;font-size:15px;flex:1}
 .chooseMix{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}.chooseMix .sub{font-size:14px;padding:8px 5px}
+.editor{display:grid;margin:12px auto 0;gap:4px;width:min(100%,34dvh);touch-action:none;user-select:none}
+#content .editor button{aspect-ratio:1;margin:0;width:100%;height:auto;min-height:0;padding:0;background:#2b2458;border:1px solid #6651a7;color:#bfb1e8;font-size:clamp(13px,2.4dvh,21px);border-radius:10px}
+#content .editor .lit{background:#066ba8;color:#c3fbff;border-color:#44ecff}
+#content .editor .head{color:#241744;background:#ffdd6e}
+#content button:disabled{opacity:.42;cursor:default}
+
+@media(max-width:350px),(max-height:705px){#brand b{display:none}#brand{padding:0 5px}}
+@media(max-height:540px){#audio{display:none}}
+#nav #audio[aria-pressed=true]{color:var(--gold)}
+@media(max-width:370px),(max-height:690px){body[data-view=gold] #unit,body[data-view=thaw] #unit{display:none}}
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -261,7 +271,7 @@ html,body{overflow:hidden}
 <div id="edges"><i></i><i></i></div>
 <div id="mast">
 <button id="brand" aria-label="Open game library"><svg viewBox="0 0 40 40"><path fill="#ffa31b" d="M5 36V6L36 2l-7 12-14 1v4l12-1-6 10-6 1z"/><path fill="#ffe558" d="M5 26V6L36 2l-7 9-18 2z"/><path fill="#ffdf41" d="M15 19l12-1-6 7-6 1z"/></svg><b>Flickvale</b></button>
-<div id="nav"><button id="library" title="Library (L)" aria-label="Library" data-icon="library">Library</button><button id="history" title="History (H)" aria-label="History" data-icon="history">History</button><button id="retry" title="Restart (R)" aria-label="Restart" data-icon="retry"></button></div>
+<div id="nav"><button id="audio" aria-label="Enable sound" title="Sound"></button><button id="library" title="Library (L)" aria-label="Library" data-icon="library">Library</button><button id="history" title="History (H)" aria-label="History" data-icon="history">History</button><button id="retry" title="Restart (R)" aria-label="Restart" data-icon="retry"></button></div>
 </div>
 </div>
 <footer id="dock">
@@ -278,4 +288,4 @@ html,body{overflow:hidden}
 <dialog id="sheet"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script src="play-98e71d5b6d49.js"></script></body></html>
+<script src="play-7d875ec45dd3.js"></script></body></html>
