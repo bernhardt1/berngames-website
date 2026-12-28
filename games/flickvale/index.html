@@ -194,6 +194,62 @@ html,body{overflow:hidden}
  #tools button{min-height:32px;font-size:11px;padding:0 8px}
  #notice{top:16%;font-size:13px}
 }
+#content h3{margin-top:15px;font-size:18px}
+.primary small{display:block;font-size:13px;color:#4c310b;margin-top:4px;line-height:1.3}
+#tools button{min-height:43px;padding:0 clamp(8px,2.7vw,13px)}
+#tools{gap:6px}
+#notice,#msg{pointer-events:none}
+@media(max-height:540px){#tools button{min-height:32px}}
+@media(max-width:365px),(max-height:660px){#tools button{padding:0 7px;font-size:12px}}
+
+/* On wide screens the reactions sit outside the simulation. */
+#social{display:flex;gap:2px;align-items:center}
+#social button{flex-direction:column;gap:2px;width:46px;min-height:46px;font-size:10px;font-weight:900;border:none;background:none;border-radius:14px}
+#social button svg{width:23px;height:23px}
+#social button:hover{background:#ffffff18}
+#social #like[aria-pressed=true]{color:#ff5d8e}
+#social #like[aria-pressed=true] svg,#social #save[aria-pressed=true] svg{fill:currentColor}
+#social #save[aria-pressed=true]{color:#ffcf44}
+#social span{line-height:1}
+#caption{padding-right:40px}
+#guide{margin-right:-40px}
+@media(min-width:570px) and (min-aspect-ratio:1/1) and (min-height:541px){
+ #social{position:fixed;left:calc(50% + max(172px,27dvh) + 18px);bottom:17dvh;flex-direction:column;gap:14px}
+ #social button{gap:5px;font-size:12px;width:60px;height:70px;background:#131427bc;box-shadow:0 3px 12px #0207172e,inset 0 0 0 1px #ffffff21;backdrop-filter:blur(12px);border-radius:23px}
+ #social button:hover{background:#232440}
+ #social button svg{width:29px;height:29px}
+ #caption{grid-column:1/-1;padding:0}
+ #guide{margin:4px 0 0;min-height:1.2em}
+ #dock{min-height:118px}
+}
+@media(max-width:569px),(max-aspect-ratio:1/1){
+ #dock{grid-template-columns:1fr auto;padding-top:12px;row-gap:2px}
+ #caption{display:contents}
+ #nameRow{grid-column:1;grid-row:1;gap:6px}
+ #name{font-size:clamp(16px,5.15vw,21px)}
+ #guide{grid-column:1/-1;grid-row:2;margin:0;min-height:1.3em;font-size:12px}
+ #social{grid-column:2;grid-row:1}
+ #previous,#next{grid-row:3;margin-top:4px}
+ #stars{padding:3px}#stars svg{width:12px}
+}
+@media(max-height:540px){
+ #social button{height:36px;min-height:36px;width:34px;min-width:34px}
+ #social button span,#guide{display:none}
+ #caption{display:flex;padding:0}
+}
+@media(max-width:350px){
+ #social button{width:38px;min-width:38px}#nameRow{gap:3px}
+}
+.visitLine,.mixline,.filters,.shareActions{display:flex;align-items:center;gap:7px}
+.visitLine .row,.mixline b{min-width:0;flex:1}
+.visitLine>button:last-child,.mixline button{background:#ffffff0c;border-radius:14px;margin-top:8px}
+.mixline{margin:7px 0}.mixline img{width:36px;border-radius:10px}.mixline button{margin-top:0;font-size:20px;min-width:36px}
+.filters{margin-bottom:12px}.filters button{flex:1;padding:6px 9px;border-radius:12px;font-size:14px;color:var(--pale)}
+.filters .current{background:#ffce45;color:#171427}
+.sharePreview{display:flex;gap:10px;margin-bottom:15px;justify-content:center}
+.sharePreview img,.sharePreview canvas{width:46%;height:auto;position:static;aspect-ratio:1;max-width:190px;border-radius:18px}
+.shareActions{margin:0 0 10px}.shareActions>*{margin:0;padding:10px 5px;font-size:15px;flex:1}
+.chooseMix{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}.chooseMix .sub{font-size:14px;padding:8px 5px}
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -212,8 +268,9 @@ html,body{overflow:hidden}
 <div id="handle"></div>
 <div id="caption"><div id="nameRow"><strong id="name"></strong><button id="stars" title="Goals and perks" aria-label="Goals and perks"></button></div><div id="guide"></div></div>
 <div id="social">
-<button data-icon="heart" id="save" aria-label="Save game" title="Save game"></button>
-<button data-icon="share" id="share" aria-label="Share game" title="Share game"></button>
+<button data-icon="heart" id="like" aria-label="Like game" title="Like game"><span>Like</span></button>
+<button data-icon="bookmark" id="save" aria-label="Bookmark game" title="Bookmark game"><span>Save</span></button>
+<button data-icon="share" id="share" aria-label="Share game" title="Share game"><span>Share</span></button>
 </div>
 <button id="previous" aria-label="Previous game" title="Previous game (↑)" data-icon="down"></button>
 <button id="next" aria-label="Next game" title="Next game (↓)"><img id="poster" alt=""><span><small id="up">UP NEXT</small><b id="coming"></b></span><i data-icon="up"></i></button>
@@ -221,4 +278,4 @@ html,body{overflow:hidden}
 <dialog id="sheet"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script src="play-7448fe2e0e68.js"></script></body></html>
+<script src="play-98e71d5b6d49.js"></script></body></html>
