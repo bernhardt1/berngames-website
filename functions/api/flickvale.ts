@@ -1,4 +1,5 @@
 import {body, json, player, sameOrigin, limit, UUID} from '../_lib/community'
+import {identity,actions,socialRead,socialWrite} from '../_lib/social'
 import levels from '../../platform/games.json'
 import {scrub,digest} from '../_lib/notes'
 const games=Object.keys(levels)
@@ -65,6 +66,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
   const game=params.get('game')
   if(!game)return json(await snapshot(request,db))
   if(!games.includes(game))return bad()
+  if(params.has('view'))return socialRead(db,cookie,game,params,alias)
   const [posts,scores,mine]=await db.batch([
    db.prepare("SELECT id,player,message,status FROM fv_posts WHERE game=? AND (status='public' OR (player=? AND status='pending')) ORDER BY created DESC LIMIT 30").bind(game,cookie),
    db.prepare('SELECT player,score FROM fv_reactions WHERE game=? AND score>0 ORDER BY score DESC,updated LIMIT 12').bind(game),
@@ -79,8 +81,8 @@ async function route(request:Request,env:any,platform:string,install?:string){
  const {game,action}=b
  const cloud=['sync','link','claim','unlink'].includes(action)
  if(!cloud&&action!=='submit'&&!games.includes(game))return bad()
- const max=action==='claim'?12:action==='link'?10:action==='feedback'?20:action==='submit'?5:action==='post'?20:action==='play'?640:240
- if(!cloud&&!['submit','post','delete','play','signal','score','feedback','share','clear'].includes(action))return bad()
+ const max=action==='comment'?20:action==='claim'?12:action==='link'?10:action==='feedback'?20:action==='submit'?5:action==='post'?20:action==='play'?640:240
+ if(!cloud&&!actions.includes(action)&&!['submit','post','comment','delete','play','signal','score','feedback','share','clear'].includes(action))return bad()
  if(!await limit(request,db,'fv-'+action,max))return json({error:'Please try again later.'},429)
  const {id,headers}=install?{id:install,headers:{}}:await player(request,db),now=Date.now()
  if(cloud){
@@ -88,6 +90,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
   const result=await env.PLATFORM.progress(id,{action,code:b.code,clears:b.clears})
   return json(result,result.error?400:200,headers)
  }
+ if(actions.includes(action))return socialWrite(db,id,b,headers,now)
  const build=typeof b.build==='string'&&/^[a-z0-9-]{1,32}$/i.test(b.build)?b.build:'legacy'
  const validLevel=Number.isInteger(b.level)&&b.level>=1&&b.level<=levels[game as keyof typeof levels]
  if(action==='clear'){
@@ -96,7 +99,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
   return json({ok:true},200,headers)
  }
  if(action==='feedback'){
-  if(!validLevel||typeof b.note!=='string'||b.note.length>800)return bad()
+  if(!validLevel||typeof b.note!=='string'||b.note.length>8000)return bad()
   const note=scrub(b.note)
   if(note.length<4)return bad()
   const noteId=crypto.randomUUID()
@@ -126,12 +129,19 @@ async function route(request:Request,env:any,platform:string,install?:string){
   if(Math.random()<.02)await db.prepare('DELETE FROM fv_activity WHERE updated<?').bind(now-30*86400000).run()
   return json({ok:true},200,headers)
  }
- if(action==='post'){
+ if(action==='post'||action==='comment'){
   const m=typeof b.message==='string'?b.message.trim():''
   if(!m||m.length>160)return bad()
-  const status=cheers.includes(m)?'public':'pending'
-  await db.prepare('INSERT INTO fv_posts VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),id,game,m,status,now).run()
-  return json({status},200,headers)
+  if(/https?:|www\.|@\w+\.|[\w.-]+@\w+|\b(?:\d[\s()+.-]*){7,}|(.)\1{14}|[\u0000-\u0008\u202a-\u202e]|(?:^|\s)(?:kill yourself|kys|n[i1]gg[e3]r|f[a4]gg[o0]t)\b/iu.test(m.normalize('NFKC')))return json({error:'Try rephrasing without links, personal details or abuse.'},422,headers)
+  // Previous app builds explicitly promise review before publication.
+  if(action==='post'&&!cheers.includes(m)){
+   await db.prepare("INSERT INTO fv_posts VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),id,game,m,now).run()
+   return json({status:'pending'},200,headers)
+  }
+  const post=crypto.randomUUID()
+  await db.batch([identity(db,id),db.prepare("INSERT INTO fv_posts VALUES(?,?,?,?,'public',?)").bind(post,id,game,m,now)])
+  const {handle}=await db.prepare('SELECT handle FROM fv_people WHERE player=?').bind(id).first()
+  return json({status:'public',handle,id:post,alias:await alias(id)},200,headers)
  }
  if(action==='delete'){
   if(typeof b.id!=='string'||!UUID.test(b.id))return bad()
@@ -139,6 +149,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
  }else if(action==='score'){
   const ceilings:Record<string,number>={kingdom:5,storm:8,sands:100,helix:30,prism:33,ink:32,thaw:78,gold:12000,drill:700,charge:50000}
   if(!Number.isInteger(b.score)||b.score<0||b.score>(ceilings[game]??10000000))return bad()
+  await identity(db,id).run()
   await db.prepare('INSERT INTO fv_reactions(player,game,score,updated) VALUES(?,?,?,?) ON CONFLICT(player,game) DO UPDATE SET score=excluded.score,updated=excluded.updated').bind(id,game,b.score,now).run()
  }else if(action==='signal'){
   if(![b.heart,b.gold,b.more].every(x=>typeof x==='boolean')||(b.more&&!b.gold))return bad()
