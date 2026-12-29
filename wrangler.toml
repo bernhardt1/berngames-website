@@ -15,3 +15,19 @@ binding = "DB"
 database_name = "berngames-community"
 database_id = "1e386c44-efc2-4160-9580-534be69ae4a4"
 migrations_dir = "migrations"
+
+[[queues.producers]]
+binding = "NOTES"
+queue = "bg-feedback-preview"
+
+[[env.production.queues.producers]]
+binding = "NOTES"
+queue = "bg-feedback"
+
+[[services]]
+binding = "PLATFORM"
+service = "berngames-play-preview"
+
+[[env.production.services]]
+binding = "PLATFORM"
+service = "berngames-play"

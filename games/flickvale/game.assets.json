@@ -1,85 +1,368 @@
 {
-  "styleId": "bright-fantasy-idle.v1",
-  "status": "Browser playtest",
-  "assets": [
-    "font.nunito",
-    "flickvale.capture.charge",
-    "flickvale.capture.drill",
-    "flickvale.capture.gold",
-    "flickvale.capture.helix",
-    "flickvale.capture.ink",
-    "flickvale.capture.kingdom",
-    "flickvale.capture.prism",
-    "flickvale.capture.sands",
-    "flickvale.capture.storm",
-    "flickvale.capture.thaw"
-  ],
   "files": [
     {
       "id": "font.nunito",
       "file": "Nunito.ttf",
-      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
-      "license": "OFL.txt"
+      "license": "OFL.txt",
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
     },
     {
-      "file": "covers/charge.jpg",
       "id": "flickvale.capture.charge",
-      "sha256": "301c7f80b50a5ca95a8ff8109d0cd001928d962878ab4dcdb355a1f8a95edce8",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/charge.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "301c7f80b50a5ca95a8ff8109d0cd001928d962878ab4dcdb355a1f8a95edce8"
     },
     {
-      "file": "covers/drill.jpg",
       "id": "flickvale.capture.drill",
-      "sha256": "818b5cf3f045d1d126a089332396295bfcfce65bf32074a45ec0bfcdb023166a",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/drill.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "818b5cf3f045d1d126a089332396295bfcfce65bf32074a45ec0bfcdb023166a"
     },
     {
-      "file": "covers/gold.jpg",
+      "id": "flickvale.capture.duel",
+      "file": "covers/duel.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "e3a3fcfd9b56d2ddc98cfa8a853651ec7716c3579f9714f4db271c9580febfc8"
+    },
+    {
       "id": "flickvale.capture.gold",
-      "sha256": "cb1a7b0d11adbe5644973221d6d5d78d04991e1080d4603fd6421b3ff9add2a8",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/gold.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "cb1a7b0d11adbe5644973221d6d5d78d04991e1080d4603fd6421b3ff9add2a8"
     },
     {
-      "file": "covers/helix.jpg",
       "id": "flickvale.capture.helix",
-      "sha256": "6100955e63b2e01d2b6ef42d8bea070b1fbac8e3e8ebd472c31930045f4264b8",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/helix.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "b077e3fb77d5423b4468fd747f49b3c060d87a9207c2a7a9896eef4aa2d0a3c0"
     },
     {
-      "file": "covers/ink.jpg",
       "id": "flickvale.capture.ink",
-      "sha256": "859b7725b1f13ed9c1d72bbff6ec38607915e98681b7662556e087013c8c3753",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/ink.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "859b7725b1f13ed9c1d72bbff6ec38607915e98681b7662556e087013c8c3753"
     },
     {
-      "file": "covers/kingdom.jpg",
+      "id": "flickvale.capture.jelly",
+      "file": "covers/jelly.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "560ea2f4a264d9cb05f06af909c21fea819133077727fe73e0bf938990f9ccdb"
+    },
+    {
       "id": "flickvale.capture.kingdom",
-      "sha256": "4af6ebe76372c1466533f690d2a191d2289e145c1e19b6bc3f8c534a9176fbe2",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/kingdom.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "4af6ebe76372c1466533f690d2a191d2289e145c1e19b6bc3f8c534a9176fbe2"
     },
     {
-      "file": "covers/prism.jpg",
+      "id": "flickvale.capture.marsh",
+      "file": "covers/marsh.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "8e5aa36d5a1be8285f031a1798e5c98125db3d62fd8a0b8d8bb54c4270ce4eeb"
+    },
+    {
+      "id": "flickvale.capture.orbit",
+      "file": "covers/orbit.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "4337c6b87fc3158d19ccf5dfbdb5da8361fc26e6fe1ad5069bb070d6fdb25bf0"
+    },
+    {
+      "id": "flickvale.capture.orchard",
+      "file": "covers/orchard.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "e8452f5fdd9afa02e39327e83ad03a2866125d534123a3dd8d4593e89fe78d70"
+    },
+    {
+      "id": "flickvale.capture.pagoda",
+      "file": "covers/pagoda.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "be2614abeb76a2d351857d8521cc1451fab2a97bc600b24211d912cda445aa1d"
+    },
+    {
       "id": "flickvale.capture.prism",
-      "sha256": "537dfc679c24e888c551de49339828a4dd39f0e61e36fa94e4a637288948a707",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/prism.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "537dfc679c24e888c551de49339828a4dd39f0e61e36fa94e4a637288948a707"
     },
     {
-      "file": "covers/sands.jpg",
+      "id": "flickvale.capture.raid",
+      "file": "covers/raid.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "b9fb2aed8d845f8395c4a9e53155eb6d581ff34622f180df8a37037aaccfe32e"
+    },
+    {
+      "id": "flickvale.capture.rail",
+      "file": "covers/rail.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "5a95261ad5444707d1201c75cf9f346842c2faed09ab2f45e7fb33462b949426"
+    },
+    {
+      "id": "flickvale.capture.relay",
+      "file": "covers/relay.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "d8e6ee6bda0a678d892815738e8fabb0582e2ef11ccea771b8bf744d74f55c93"
+    },
+    {
+      "id": "flickvale.capture.rook",
+      "file": "covers/rook.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "3927ca45fb80596b74f9e4d473ad8b47fb7195b175737aac20bee437c5d05992"
+    },
+    {
       "id": "flickvale.capture.sands",
-      "sha256": "edd086e14bef575f1ac1f7d9f03a26d0df62489fdcca1c64edcbce65f0a856f2",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/sands.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "edd086e14bef575f1ac1f7d9f03a26d0df62489fdcca1c64edcbce65f0a856f2"
     },
     {
-      "file": "covers/storm.jpg",
+      "id": "flickvale.capture.skipper",
+      "file": "covers/skipper.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "10a92b2a6d8eece45c389728ee1d3d2643e3d3b02b6ac13e5910ebc11aea8f87"
+    },
+    {
       "id": "flickvale.capture.storm",
-      "sha256": "3c2db41ff5efbcb6f5cb630b3696b327ef663b7bed9e4ac26d770206a92d5fa4",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/storm.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "3c2db41ff5efbcb6f5cb630b3696b327ef663b7bed9e4ac26d770206a92d5fa4"
     },
     {
-      "file": "covers/thaw.jpg",
       "id": "flickvale.capture.thaw",
-      "sha256": "f88e7bdc4696c237a6c43a20c22ca7ab334880ece7d5f487799d3aa3ff6be6da",
-      "license": "Bern Games · in-game screenshot"
+      "file": "covers/thaw.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "b86231804f3d778012a9c6fa56ac09c96c008537656733314b2692d24303be6a"
+    },
+    {
+      "id": "flickvale.capture.tide",
+      "file": "covers/tide.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "aebe3b2964c3e66c99114faac88384fd0d581b9655c81f8bc827cdf66acb7df2"
+    },
+    {
+      "id": "flickvale.capture.vigil",
+      "file": "covers/vigil.jpg",
+      "license": "Bern Games · in-game screenshot",
+      "sha256": "a06405233ec82095accc8749d7e5f8afd9ad37e7c2bb2c57c5d559fe39d769a4"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.ally-vanguard",
+      "file": "art/ally-vanguard.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "e9c315188a26300a3e68c055b3aa05b659ec49bdef55e4b3a1e617456cb70322"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.ally-ranger",
+      "file": "art/ally-ranger.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "33b0afb9d055425e8e13faf10eb5ea5f2d381819d23cc76bbf49f6ef7b805404"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.ally-ironclad",
+      "file": "art/ally-ironclad.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "633d3cfce601dd98f5dd44720aa408939be7934e9b3b14d281ec7323fe834f46"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.enemy-vanguard",
+      "file": "art/enemy-vanguard.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "0ae49d8271618e0af1570fcfa594c4c9379cf31c14c4e175aa41159383ccaa72"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.enemy-ranger",
+      "file": "art/enemy-ranger.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "05a9efa9ff9e6533914cbb5af8696ce79b7e04e3e1fc1d1c4eb75127bef8ef32"
+    },
+    {
+      "id": "character.bright-fantasy-idle.v1.enemy-ironclad",
+      "file": "art/enemy-ironclad.png",
+      "license": {
+        "id": "LicenseRef-Workspace-Original-Generated",
+        "name": "Original generated artwork for this workspace",
+        "notes": "Original designs. No reference-game assets or third-party open licence asserted."
+      },
+      "sha256": "e8c53d290c054c885e309a0e6c34cc4c0cbf92e788759bb8991181ec15a6dd58"
+    },
+    {
+      "id": "flickvale.music.charge.mp3",
+      "file": "music/charge.mp3",
+      "sha256": "115d6426778b8d680415988f2865fdb9c58436652c74a306be1fb2a9b2e86320"
+    },
+    {
+      "id": "flickvale.music.drill.mp3",
+      "file": "music/drill.mp3",
+      "sha256": "c334bb33b2fe62240639ea3857cb5eb8f1568cacac24b82c830fb89ca8fcc932"
+    },
+    {
+      "id": "flickvale.music.duel.mp3",
+      "file": "music/duel.mp3",
+      "sha256": "86563a8c874fc5812b8dc607fad1a4f65a0d450614e28bdca003f2c3dfff73ff"
+    },
+    {
+      "id": "flickvale.music.gold.mp3",
+      "file": "music/gold.mp3",
+      "sha256": "d84e76eb199b6cbf58add4c2aafc811c609345a4b0e4eedfbac64dbfc3f17f8f"
+    },
+    {
+      "id": "flickvale.music.helix.mp3",
+      "file": "music/helix.mp3",
+      "sha256": "84382b05c7ecadf263a1b0240c22b11ad07ef404e7b9ce289aecb7023f42455f"
+    },
+    {
+      "id": "flickvale.music.ink.mp3",
+      "file": "music/ink.mp3",
+      "sha256": "7546fc238d986e63a826f89bee6f043c6f2ad939f4ba795115007d12e6c7a4e3"
+    },
+    {
+      "id": "flickvale.music.jelly.mp3",
+      "file": "music/jelly.mp3",
+      "sha256": "c1d443b3add0eb1fa68734470c1cdc42b2ff073138af32f62c80425aef9dd693"
+    },
+    {
+      "id": "flickvale.music.kingdom.mp3",
+      "file": "music/kingdom.mp3",
+      "sha256": "e3c8db55d6ab0c1188f20ef174eb256aee8f3352536415cf2cc33dc743777c57"
+    },
+    {
+      "id": "flickvale.music.marsh.mp3",
+      "file": "music/marsh.mp3",
+      "sha256": "7af0edc1059b69499f821b2cc59c073aea06db3d752a522225136930afa952b8"
+    },
+    {
+      "id": "flickvale.music.orbit.mp3",
+      "file": "music/orbit.mp3",
+      "sha256": "38e594c746e08b9464efc671c2e30e1fae6186c48030a4fe3fa8246b9240fcd4"
+    },
+    {
+      "id": "flickvale.music.orchard.mp3",
+      "file": "music/orchard.mp3",
+      "sha256": "78300e754fa0465b181a120db034b372b33382e0ec08ed95aa98935ea4513bff"
+    },
+    {
+      "id": "flickvale.music.pagoda.mp3",
+      "file": "music/pagoda.mp3",
+      "sha256": "d1b0483b534067d9a7a4add44fd9885237d7c84d33cb0704fb7fefde1464cc90"
+    },
+    {
+      "id": "flickvale.music.prism.mp3",
+      "file": "music/prism.mp3",
+      "sha256": "07ac3118b300c10593b1e90a291035001416359972765a741fb5948d35131799"
+    },
+    {
+      "id": "flickvale.music.raid.mp3",
+      "file": "music/raid.mp3",
+      "sha256": "7a2ea926b7a3394a5cbc3044d5ab1d02ebb3512b5629ea014defc3c0301d5649"
+    },
+    {
+      "id": "flickvale.music.rail.mp3",
+      "file": "music/rail.mp3",
+      "sha256": "3f02a765036f1ce48fd80174fdcd0e0b56300207b0b71301fed2c8dd7f0ec02d"
+    },
+    {
+      "id": "flickvale.music.relay.mp3",
+      "file": "music/relay.mp3",
+      "sha256": "fe850d3c234909e0068cff3109963747e508d8da2931326529b18e7a068fa1b5"
+    },
+    {
+      "id": "flickvale.music.rook.mp3",
+      "file": "music/rook.mp3",
+      "sha256": "6ff21c06aeba782ac625773ddb7f6a97c3f79283a0cc2b2f205d348efb410674"
+    },
+    {
+      "id": "flickvale.music.sands.mp3",
+      "file": "music/sands.mp3",
+      "sha256": "1554ae7b82f5dfed4cfe8074301eb0bff5b57a627f53aeae80671d28e91012ac"
+    },
+    {
+      "id": "flickvale.music.skipper.mp3",
+      "file": "music/skipper.mp3",
+      "sha256": "013bbf23c6d3b24be62cbf10338f990a91ab33584f0314fc798ebe5180b07e56"
+    },
+    {
+      "id": "flickvale.music.storm.mp3",
+      "file": "music/storm.mp3",
+      "sha256": "90bdd9ebc0a31b96e343174c974bff5540e65a7abca0bd118c79ce816a95876e"
+    },
+    {
+      "id": "flickvale.music.thaw1.mp3",
+      "file": "music/thaw1.mp3",
+      "sha256": "4a6a779fe77879cc4207a10a7a4963aadafb324a7c5170aa07a295a76a793382"
+    },
+    {
+      "id": "flickvale.music.thaw2.mp3",
+      "file": "music/thaw2.mp3",
+      "sha256": "b18c615c95a6063ac702194c96f87ddc03e807edb3633dbea67c76b6c671352e"
+    },
+    {
+      "id": "flickvale.music.thaw3.mp3",
+      "file": "music/thaw3.mp3",
+      "sha256": "3f96af26083c085a12c62fd4ad6f16339ce7fa982d81a51c50a2c3adaec70ad1"
+    },
+    {
+      "id": "flickvale.music.thaw4.mp3",
+      "file": "music/thaw4.mp3",
+      "sha256": "99c2a66c6bd71074a183f6469c119da24560b7294cd5d1d9409121dbd6fee5d5"
+    },
+    {
+      "id": "flickvale.music.thaw5.mp3",
+      "file": "music/thaw5.mp3",
+      "sha256": "902c43299ef5fcb508a4f15429b55700242d10bf8bf2c0530fe35cb257fbc9d4"
+    },
+    {
+      "id": "flickvale.music.tide.mp3",
+      "file": "music/tide.mp3",
+      "sha256": "4c209522de01b749ea800c81d97f5d04101db0be1a7750fc7f96c3c4f739289e"
+    },
+    {
+      "id": "flickvale.music.vigil.mp3",
+      "file": "music/vigil.mp3",
+      "sha256": "f6c27bdf87f41d7df96c04eb994987d495c59cd6a22619082d30cf6f72fee9a3"
+    },
+    {
+      "id": "flickvale.art.icons.png",
+      "file": "art/icons.png",
+      "sha256": "a78da6bbd30617ed5077c16e7ca1c99f930e54f052c0b3c514a3f1d5560d2222"
+    },
+    {
+      "id": "flickvale.art.pieces.png",
+      "file": "art/pieces.png",
+      "sha256": "5dfb960641716cb2b7686c73415e7ef17f5cdd41769bcd34bdee394d2f5e00f1"
+    },
+    {
+      "id": "flickvale.art.worlds1.png",
+      "file": "art/worlds1.png",
+      "sha256": "25f93dc3833385f96db36f0f4d23507ce392faef8b46f397f2f52f9bf6e7a90a"
+    },
+    {
+      "id": "flickvale.art.worlds2.png",
+      "file": "art/worlds2.png",
+      "sha256": "f841e1315ccd843857370f9d882ff872dc9f4aeccb18adbf58d40bf515f388fe"
+    },
+    {
+      "id": "flickvale.art.worlds3.png",
+      "file": "art/worlds3.png",
+      "sha256": "08ca680271cdb446d7fd4444858f7f3a83f94dc3859af1ea515fd4947c9da99c"
     }
   ]
 }

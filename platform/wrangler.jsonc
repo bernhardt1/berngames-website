@@ -1,0 +1,76 @@
+{
+  "name": "berngames-play",
+  "main": "worker.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.05
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LOBBY",
+        "class_name": "Lobby"
+      },
+      {
+        "name": "MATCH",
+        "class_name": "Match"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Lobby",
+        "Match"
+      ]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "berngames-community",
+      "database_id": "1e386c44-efc2-4160-9580-534be69ae4a4"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "NOTES",
+        "queue": "bg-feedback"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "bg-feedback",
+        "max_batch_size": 5,
+        "max_batch_timeout": 3,
+        "max_retries": 3
+      }
+    ]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "triggers": {
+    "crons": [
+      "17 * * * *"
+    ]
+  },
+  "vars": {
+    "STAGE": "production"
+  },
+  "ratelimits": [
+    {
+      "name": "JOIN_LIMIT",
+      "namespace_id": "433",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+}
