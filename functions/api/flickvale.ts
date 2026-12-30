@@ -102,9 +102,10 @@ async function route(request:Request,env:any,platform:string,install?:string){
  }
  if(action==='feedback'){
   if(!validLevel||typeof b.note!=='string'||b.note.length>8000)return bad()
+  if(b.scope!==undefined&&b.scope!=='turncat'&&b.scope!=='game')return bad()
   const note=scrub(b.note)
   if(note.length<4)return bad()
-  return saveNote(env,id,await alias(id),headers,game,b.level,platform,build,note,now)
+  return saveNote(env,id,await alias(id),headers,game,b.level,platform,build,note,now,b.scope)
  }
  if(action==='share'){
   if(typeof b.event!=='string'||!UUID.test(b.event))return bad()

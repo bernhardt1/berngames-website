@@ -421,6 +421,43 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 @media(max-height:580px){#sheet.encore{width:min(94vw,400px);max-height:93dvh;margin:auto}#sheet.encore header{padding:6px 10px}.encore .crest{margin:0}.encore .crest svg{height:20px}}
 @media(prefers-reduced-motion:no-preference){.encore .crest svg{animation:raiseSeal .38s ease-out}@keyframes raiseSeal{from{opacity:0;transform:translateY(9px) rotate(-18deg) scale(.65)}}}
 
+
+/* The shell owns the screen. Games and sheets stay inside their own layers. */
+html,body{overflow:hidden}
+#shell{position:fixed;inset:0 0 auto;margin-inline:auto}
+#social,#dock,#mast{z-index:4}
+#social{overflow:visible;max-height:none;touch-action:manipulation}
+#dock{z-index:5}
+#sheet #content :is(input,textarea,select){font-size:max(16px,1rem)}
+#content .noteScope{display:flex;gap:4px;padding:4px;margin:10px 0;background:#eff0f6;border-radius:16px}
+#content .scopeChoice{flex:1;font-size:15px;font-weight:950;color:#555667;border-radius:12px;min-height:44px;line-height:1.2}
+#content .scopeChoice[aria-pressed=true]{background:white;color:#5221cd;box-shadow:0 1px 5px #19163420}
+@media(max-width:599px),(max-aspect-ratio:1/1){
+ #social{bottom:clamp(3px,calc(100% - 388px - var(--top)),13%)}
+}
+@media(max-height:560px){
+ #social{bottom:3px;gap:1px}
+ #social button{min-height:44px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #shell{width:min(100%,max(316px,54dvh));overflow:visible}
+ #social{position:absolute;left:calc(100% + 4px);right:auto;bottom:0;display:grid;grid-template-columns:repeat(2,48px);gap:1px}
+ #social .creatorRail{display:contents}
+ #social .creatorRail #follow{margin:0;min-height:44px}
+ #social button{width:46px}
+ #dock,#mast{padding-inline:5px}
+ #stage,#resume{width:100%}
+}
+@media(max-height:440px) and (max-width:526px) and (orientation:landscape){
+ #shell{margin-left:max(2px,env(safe-area-inset-left));width:calc(100% - 108px - env(safe-area-inset-right) - env(safe-area-inset-left))}
+}
+
+
+#content .acceptRules{max-height:34dvh;overflow:auto;flex:none;border-radius:16px;background:#8989a01a;padding:10px 12px}
+#content .acceptRules .fine{font-size:13px;margin:0 0 6px;line-height:1.35}
+#content .acceptRules .primary{margin:0;min-height:44px;font-size:15px}
+#content .noteScope .scopeChoice[aria-pressed=true]{background:#582ade;color:white}
+
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -455,4 +492,4 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 <dialog id="sheet" aria-labelledby="sheetTitle"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script type="module" src="play-7bbb52dd3182.js"></script></body></html>
+<script type="module" src="play-716fec2fa512.js"></script></body></html>

@@ -34,7 +34,8 @@ export async function noteTeam(db:any,id:string,b:any,headers:any,alias:(id:stri
   if(!result.meta.changes)return unauthorized()
  }
  const self=await db.prepare(`SELECT p.handle,${teamRole} AS role,${teamName} AS label FROM fv_people p WHERE p.player=?`).bind(game,device,game,game,device,game,device,game,id).first()
- const result:any={alias:await alias(id),role:self.role,label:self.role==='player'?null:self.label,device,handle:self.handle}
+ const app=await db.prepare('SELECT 1 AS approved FROM fv_turncat_owners WHERE device=?').bind(device).first()
+ const result:any={turncatOwner:!!app,alias:await alias(id),role:self.role,label:self.role==='player'?null:self.label,device,handle:self.handle}
  if(self.role==='owner'){
   const {results}=await db.prepare(`SELECT p.handle,p.player,e.created,e.label FROM fv_people p
    LEFT JOIN fv_note_editors e ON e.handle=p.handle AND e.game=?
@@ -46,22 +47,27 @@ export async function noteTeam(db:any,id:string,b:any,headers:any,alias:(id:stri
  }
  return json(result,200,headers)
 }
-export async function saveNote(env:any,id:string,alias:string,headers:any,game:string,level:number,platform:string,build:string,note:string,now:number){
+export async function saveNote(env:any,id:string,alias:string,headers:any,game:string,level:number,platform:string,build:string,note:string,now:number,scope:'game'|'turncat'='game'){
  const db=env.DB,device=await reference(id),noteId=crypto.randomUUID()
- const fingerprint=await digest([id,game,level,note.toLowerCase(),Math.floor(now/86400000)].join('/'))
+ const isApp=scope==='turncat'
+ const fingerprint=await digest([id,...(isApp?['turncat']:[]),game,level,note.toLowerCase(),Math.floor(now/86400000)].join('/'))
  // One atomic batch. Retrying a note never changes its original author or
  // role, even if a grant was added or removed between attempts.
  const [,saved,,receipt]=await db.batch([
   identity(db,id),
   db.prepare('INSERT OR IGNORE INTO fv_feedback(id,game,stage,platform,build,note,created,fingerprint) VALUES(?,?,?,?,?,?,?,?)')
    .bind(noteId,game,level,platform,build,note,now,fingerprint),
+  isApp?db.prepare(`INSERT INTO fv_note_authors(id,handle,alias,role,updated,team_name,scope,app_grant)
+    SELECT f.id,p.handle,?,CASE WHEN b.grant_ref IS NULL THEN 'player' ELSE 'owner' END,?,b.label,'turncat',b.grant_ref
+    FROM fv_feedback f JOIN fv_people p ON p.player=? LEFT JOIN fv_turncat_owners b ON b.device=? WHERE f.id=?`)
+    .bind(alias,now,id,device,noteId):
   db.prepare(`INSERT INTO fv_note_authors(id,handle,alias,role,updated,team_name)
     SELECT f.id,p.handle,?,${teamRole},?,${teamName} FROM fv_feedback f JOIN fv_people p ON p.player=? WHERE f.id=?`)
    .bind(alias,game,device,game,now,game,device,game,device,game,id,noteId),
-  db.prepare('SELECT f.id,a.role FROM fv_feedback f LEFT JOIN fv_note_authors a USING(id) WHERE f.fingerprint=?').bind(fingerprint)
+  db.prepare(`SELECT f.id,a.scope,CASE WHEN perm.authorized=1 THEN a.role ELSE 'player' END role FROM fv_feedback f LEFT JOIN fv_note_authors a USING(id) LEFT JOIN fv_note_permissions perm USING(id) WHERE f.fingerprint=?`).bind(fingerprint)
  ])
  const row=receipt.results[0]
  if(!row)return json({error:'Receipt unavailable'},503,headers)
- if(saved.meta.changes&&row.role==='player')try{await env.NOTES.send({id:noteId})}catch{console.warn('Feedback queued for replay')}
- return json({received:true,ref:row.id.slice(0,8),role:row.role||'player',duplicate:!saved.meta.changes},200,headers)
+ if(saved.meta.changes&&!isApp&&row.role==='player')try{await env.NOTES.send({id:noteId})}catch{console.warn('Feedback queued for replay')}
+ return json({received:true,ref:row.id.slice(0,8),scope:row.scope||'game',role:row.role||'player',duplicate:!saved.meta.changes},200,headers)
 }
