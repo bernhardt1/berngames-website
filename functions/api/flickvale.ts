@@ -56,6 +56,10 @@ export async function onRequest({request,env}:{request:Request,env:any}){
  const res=await route(request,env,app,id)
  return new Response(res.body,{status:res.status,headers:{...Object.fromEntries(res.headers),...headers}})
 }
+async function creatorLevels(db:any,id:any){
+ if(typeof id!=='string'||!/^u[0-9a-f]{16}$/.test(id))return 0
+ return (await db.prepare('SELECT levels FROM tc_feed WHERE id=?').bind(id).first())?.levels||0
+}
 async function route(request:Request,env:any,platform:string,install?:string){
  const db=env.DB, params=new URL(request.url).searchParams
  const cookie=install||request.headers.get('Cookie')?.match(/(?:^|;\s*)bg_player=([0-9a-f-]{36})(?:;|$)/i)?.[1]||''
@@ -66,7 +70,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
   }
   const game=params.get('game')
   if(!game)return json(await snapshot(request,db))
-  if(!games.includes(game))return bad()
+  if(!games.includes(game)&&!await creatorLevels(db,game))return bad()
   if(params.has('view'))return socialRead(db,cookie,game,params,alias)
   const [posts,scores,mine]=await db.batch([
    db.prepare("SELECT id,player,message,status FROM fv_posts WHERE game=? AND (status='public' OR (player=? AND status='pending')) ORDER BY created DESC LIMIT 30").bind(game,cookie),
@@ -81,7 +85,8 @@ async function route(request:Request,env:any,platform:string,install?:string){
  if(!b||typeof b!=='object'||typeof b.action!=='string')return bad()
  const {game,action}=b
  const cloud=['sync','link','claim','unlink'].includes(action)
- if(!cloud&&action!=='submit'&&!games.includes(game))return bad()
+ const levelCount=games.includes(game)?levels[game as keyof typeof levels]:await creatorLevels(db,game)
+ if(!cloud&&action!=='submit'&&!levelCount)return bad()
  const max=action==='comment'?20:action==='claim'?12:action==='link'?10:action==='feedback'?20:action==='submit'?5:action==='post'?20:action==='play'?640:240
  if(!cloud&&!actions.includes(action)&&!['noteTeam','noteGrant','submit','post','comment','delete','play','signal','score','feedback','share','clear'].includes(action))return bad()
  if(!await limit(request,db,'fv-'+action,max))return json({error:'Please try again later.'},429)
@@ -94,7 +99,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
  }
  if(actions.includes(action))return socialWrite(db,id,b,headers,now)
  const build=typeof b.build==='string'&&/^[a-z0-9-]{1,32}$/i.test(b.build)?b.build:'legacy'
- const validLevel=Number.isInteger(b.level)&&b.level>=1&&b.level<=levels[game as keyof typeof levels]
+ const validLevel=Number.isInteger(b.level)&&b.level>=1&&b.level<=levelCount
  if(action==='clear'){
   if(!validLevel)return bad()
   await db.prepare('INSERT OR IGNORE INTO fv_clears(player,game,stage,platform,updated) VALUES(?,?,?,?,?)').bind(id,game,b.level,platform,now).run()

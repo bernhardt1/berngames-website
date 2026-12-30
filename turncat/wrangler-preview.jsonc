@@ -1,0 +1,42 @@
+{
+  "name": "turncat-studio-preview",
+  "compatibility_date": "2026-10-01",
+  "main": "worker.ts",
+  "workers_dev": true,
+  "routes": [],
+  "preview_urls": false,
+  "assets": {
+    "directory": "../games/flickvale",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "berngames-community-preview",
+      "database_id": "713e2318-3511-4d8c-91ec-9e62a44b98c6"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "NOTES",
+        "queue": "bg-feedback-preview"
+      }
+    ]
+  },
+  "services": [
+    {
+      "binding": "PLATFORM",
+      "service": "berngames-play-preview"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
+}

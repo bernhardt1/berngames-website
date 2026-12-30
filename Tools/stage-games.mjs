@@ -17,3 +17,9 @@ for(const file of files){
 }
 fs.writeFileSync(dest+'/game.assets.json',JSON.stringify({files:assets.files.map(({id,file,license,sha256})=>({id,file,license,sha256}))},null,2)+'\n')
 console.log('Staged',manifest.build,files.length,'files')
+if(fs.existsSync(path.join(source,'build/studio.mjs'))){
+ fs.mkdirSync(dest+'/build',{recursive:true})
+ for(const f of ['preview.html','index.html','studio.mjs','kit.mjs','preview.mjs','player.mjs','creator.css'])fs.writeFileSync(dest+'/build/'+f,read('build/'+f))
+ fs.copyFileSync('node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js',dest+'/build/passkey.js')
+ fs.copyFileSync('node_modules/@simplewebauthn/browser/LICENSE.md',dest+'/build/passkey-license.txt')
+}

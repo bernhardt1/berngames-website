@@ -18,3 +18,5 @@ jobs:
       - run: npm run check
       - run: npx wrangler deploy --dry-run -c platform/wrangler-preview.jsonc
       - run: npx wrangler deploy --dry-run -c platform/wrangler.jsonc
+      - run: npx wrangler deploy --dry-run -c turncat/wrangler-preview.jsonc
+      - run: npx wrangler deploy --dry-run -c turncat/wrangler.jsonc

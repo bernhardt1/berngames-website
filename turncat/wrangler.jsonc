@@ -1,12 +1,51 @@
 {
- "name":"turncat-web",
- "compatibility_date":"2026-10-01",
- "main":"worker.ts",
- "workers_dev":false,
- "routes":[{"pattern":"turncat.com","custom_domain":true},{"pattern":"www.turncat.com","custom_domain":true}],
- "preview_urls":false,
- "assets":{"directory":"../games/flickvale","binding":"ASSETS","run_worker_first":true},
- "d1_databases":[{"binding":"DB","database_name":"berngames-community","database_id":"1e386c44-efc2-4160-9580-534be69ae4a4"}],
- "queues":{"producers":[{"binding":"NOTES","queue":"bg-feedback"}]},
- "services":[{"binding":"PLATFORM","service":"berngames-play"}]
+  "name": "turncat-web",
+  "compatibility_date": "2026-10-01",
+  "main": "worker.ts",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "turncat.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.turncat.com",
+      "custom_domain": true
+    }
+  ],
+  "preview_urls": false,
+  "assets": {
+    "directory": "../games/flickvale",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "berngames-community",
+      "database_id": "1e386c44-efc2-4160-9580-534be69ae4a4"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "NOTES",
+        "queue": "bg-feedback"
+      }
+    ]
+  },
+  "services": [
+    {
+      "binding": "PLATFORM",
+      "service": "berngames-play"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
 }

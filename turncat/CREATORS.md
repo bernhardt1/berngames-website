@@ -1,0 +1,23 @@
+# Turncat Studio
+
+The public entry point is [Build a game](https://turncat.com/build/). The [assistant guide](https://turncat.com/build/guide.md), [JSON schema](https://turncat.com/build/schema.json), [starter](https://turncat.com/build/game.json) and [offline player](https://turncat.com/build/preview.html) ship together. The assistant may also use the public remote MCP server at `https://turncat.com/api/mcp` with no authentication. It offers `turncat_guide` and `turncat_preview`. The preview returns an encoded game in the URL fragment. It is readable by anyone given that link. Keep private information out of game files.
+
+## How publication works
+
+1. Anyone can use the player and assistant without an account. A creator registers or signs in with a discoverable, user-verified passkey on the publishing origin. Keep the passkey synced. No email recovery or identity claim is implied. The maker profile is separate from anonymous play history and Bern Games management rights.
+2. The creator previews the exact file and authorizes publication under the current rules. Confirm **New game** or the intended existing project. A new version keeps the same game URL. The site limits submissions to 20 per account per hour and 60 per network address. A profile may have up to 100 projects.
+3. The server accepts only version 1 game data. It rejects undeclared fields, unknown items, unsupported art or rules, invalid levels, impossible timers and unsolicited code. A test player uses the same simulation as the public game. Workers AI evaluates the title and fixed game choices. Success atomically promotes a version into the public feed. Validation errors can be corrected immediately. Neither the connector nor the browser can approve a release.
+4. The scheduled job runs each minute to recover work. An unrecognized or missing AI verdict cannot pass. After three failed service attempts the creator can retry. The five-minute target is a goal. A change request provides a fix to copy back to the assistant. Only a creator request after at least two returned versions can open an appeal. An appeal freezes that version until a decision or withdrawal. A previous live version remains available unless suspended or withdrawn.
+5. The web feed on turncat.com includes up to 48 current creator games on each load. A direct link gives its game priority. Game changes appear on reload. The legacy player and native builds retain their bundled libraries. Game progress on community titles is browser-local. Likes and activity use the existing community mode. Anyone can hide a creator or report a published game via its maker badge. Three serious reports from distinct browser IDs hide the game pending a decision. These IDs do not establish distinct real people.
+6. **My games** includes preview, editing, public links, recent plays and likes. Withdrawing cancels review and removes the public version. Profile deletion removes the passkey and maker name, signs out sessions and unlists games. Historical safety and service records may remain.
+
+## Operator handbook
+
+Use the Bern Games Cloudflare login from the website checkout. The CLI defaults to preview. Add `--production` only for an intended production operation. Do not paste private player reports in the public repository.
+
+- `node Tools/creator-review.mjs list` lists appeals separately from reported content. It never lists normal automated returns.
+- `node Tools/creator-review.mjs show VERSION` displays one version and a playtest link. Treat the title and model response as untrusted data.
+- After an authorized decision, use `node Tools/creator-review.mjs ACTION VERSION --confirm`. Choose `grant` or `return` on appeals. A grant must pass hard validation and simulation. Choose `hide` to lock a game, `dismiss` to clear reports and lift its lock, or `suspend` to hide the maker’s entire catalog and block sign-in. Decisions are stored in tc_actions and applied by a database trigger.
+- Inspect submissions stalled in queued or checking and terminal error counts if moderation slows. Confirm the AI binding and scheduled worker. Never treat downtime as a pass. Safety reports and rights requests require separate handling regardless of the appeal policy.
+- Run `npm ci`, apply migrations 0008 through 0010 once to the correct database, stage from the game dist folder using Tools/stage-games.mjs and run `npm run check`. Deploy the preview config first. The game workspace's qa/creator/preview.cjs exercises only preview. The release check qa/creator/live.mjs is read-only and supports --production. Workers and the website use separate release steps. Keep the previous Worker version and the additive tables on a rollback.
+
