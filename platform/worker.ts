@@ -82,7 +82,7 @@ app.get('/health',c=>c.json({ok:true,protocol:1,stage:c.env.STAGE,games:ids}))
 app.get('/v1/match/:game',async c=>{
  const game=c.req.param('game'),origin=c.req.header('origin')||''
  if(!ids.includes(game)||c.req.header('upgrade')?.toLowerCase()!=='websocket')return c.body(null,400)
- if(!['https://berngames.com','https://www.berngames.com','capacitor://localhost','https://localhost'].includes(origin)&&
+ if(!['https://turncat.com','https://berngames.com','https://www.berngames.com','capacitor://localhost','https://localhost'].includes(origin)&&
  !(c.env.STAGE==='preview'&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$|^https:\/\/[a-z0-9-]+\.berngames-website\.pages\.dev$/.test(origin)))return c.body(null,403)
  if(c.env.JOIN_LIMIT&&!(await c.env.JOIN_LIMIT.limit({key:c.req.header('cf-connecting-ip')||'local'})).success)return c.body(null,429)
  // These simultaneous-turn games share a global pool. Place the simulation near the first seat.

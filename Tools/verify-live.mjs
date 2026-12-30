@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import WebSocket from 'ws'
 const host=process.argv[2]||'berngames-play-preview.berngameshq.workers.dev'
-const origin='https://berngames.com'
+const origin=process.env.TURNCAT?'https://turncat.com':'https://berngames.com'
 const health=await (await fetch('https://'+host+'/health')).json()
 assert.equal(health.protocol,1)
 const sleep=t=>new Promise(r=>setTimeout(r,t))

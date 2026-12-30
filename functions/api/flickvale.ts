@@ -28,7 +28,7 @@ async function totals(db:any){
 // Cache only the anonymous projection. Never put a cookie, score ownership or notes into this response.
 async function snapshot(request:Request,db:any){
  const u=new URL(request.url)
- if(u.hostname!=='berngames.com'&&u.hostname!=='www.berngames.com')return {counts:await totals(db),asOf:Date.now()}
+ if(u.hostname!=='turncat.com'&&u.hostname!=='berngames.com'&&u.hostname!=='www.berngames.com')return {counts:await totals(db),asOf:Date.now()}
  const key=new Request(u.origin+'/api/flickvale?aggregate=v4')
  const cache=(globalThis as any).caches?.default
  const hit=await cache?.match(key)
