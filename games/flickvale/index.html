@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><title>Flickvale · Bern Games</title>
+<meta charset="utf-8"><title>Turncat · Bern Games</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe through free games, save favorites and challenge a friend. Play instantly in your browser.">
-<meta property="og:title" content="Flickvale · Tiny worlds"><meta property="og:description" content="Dive through crystal rings, conquer a tiny planet or grow a golden ocean. No install.">
+<meta property="og:title" content="Turncat · Tiny worlds"><meta property="og:description" content="Dive through crystal rings, conquer a tiny planet or grow a golden ocean. No install.">
 <meta property="og:image" content="https://berngames.com/games/flickvale/covers/helix.jpg">
 <meta name="theme-color" content="#050507">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Flickvale">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffce44' d='M5 36V6L36 2l-7 12-14 1v4l12-1-6 10-6 1z'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Turncat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icons/192.png">
 <style>@font-face{font-family:Nunito;src:url(Nunito.ttf);font-weight:200 1000;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0b16;color:#fff;overscroll-behavior:none;font:800 16px Nunito,system-ui;-webkit-text-size-adjust:100%}
@@ -379,6 +379,13 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 [data-view=jelly] #detail{font-size:15px}
 .light .socialRoot>.tabs{margin-top:0!important}
 .light .creatorGames .tileCounts span svg{color:#584e74}
+
+#brand svg{width:26px;color:white}
+.teamPanel code{display:block;padding:12px 6px;margin:8px 0;border-radius:10px;background:#ebedf2;user-select:text;-webkit-user-select:text;text-align:center;font:600 14px/1.6 monospace;overflow-wrap:anywhere}
+.teamPanel summary{cursor:pointer;padding:15px 0;font-weight:800}
+.teamLine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:9px 0;font-size:14px}
+#content .teamLine button{width:auto;margin:0;font-size:14px;flex-shrink:0}
+.teamLabel{display:block;width:100%;font:inherit;border:1px solid #0003;background:white;color:#191925;padding:12px;border-radius:12px;margin:10px 0}
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -398,7 +405,7 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 <button id="voice" aria-label="Talk to Bern Games" title="Talk to Bern Games" data-icon="voice"><span>Talk</span></button>
 </div>
 <div id="mast">
-<div id="brand"><svg viewBox="0 0 40 40"><path fill="#ffa31b" d="M5 36V6L36 2l-7 12-14 1v4l12-1-6 10-6 1z"/><path fill="#ffe558" d="M5 26V6L36 2l-7 9-18 2z"/><path fill="#ffdf41" d="M15 19l12-1-6 7-6 1z"/></svg><b>Flickvale</b></div>
+<div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><g transform="rotate(-10 50 50) translate(4 4) scale(.91)"><path fill-rule="evenodd" d="M17 40L20 17Q20 12 25 15L42 26Q50 24 58 26L75 15Q80 12 80 17L83 39C88 73 49 66 37 70C33 72 35 77 41 77C67 79 80 72 85 59C89 71 78 88 42 88C21 88 19 75 26 63Q15 56 17 40Z M32 42C31 54 39 57 45 52C45 48 42 42 32 42Z M68 42C58 42 55 48 55 52C61 57 69 54 68 42Z"/></g></svg><b>Turncat</b></div>
 <div id="nav"><button id="audio" aria-label="Enable sound" title="Sound"></button><button id="retry" title="Restart (R)" aria-label="Restart game" data-icon="retry"></button><button id="more" title="Menu" data-icon="menu" aria-label="Menu"></button></div>
 </div>
 </div>
@@ -413,4 +420,4 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 <dialog id="sheet" aria-labelledby="sheetTitle"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script type="module" src="play-73f9ce4a739b.js"></script></body></html>
+<script type="module" src="play-6f3669d7aa65.js"></script></body></html>

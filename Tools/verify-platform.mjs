@@ -15,7 +15,7 @@ function device(origin){
 }
 const web=device(base),ios=device('capacitor://localhost'),android=device('https://localhost')
 const all=await web(),before=all.counts[game]
-assert.equal(Object.keys(all.counts).length,23)
+assert.equal(Object.keys(all.counts).length,22)
 await device('https://unauthorized.invalid')({action:'play'},403)
 for(let i=0;i<2;i++){
  await web({action:'play',visit,taps:2,seconds:5})
@@ -24,7 +24,7 @@ for(let i=0;i<2;i++){
 }
 const result=await ios()
 for(const k of ['saves','hearts','shares','visits','started'])assert.equal(result.counts[game][k]-before[k],1,k)
-console.log('23 titles, CORS, per-visit idempotency and three-platform totals OK')
+console.log('22 listed titles, CORS, per-visit idempotency and three-platform totals OK')
 await web({action:'clear',level:2},400)
 await web({action:'clear',level:1})
 await web({action:'sync',clears:{jelly:13,raid:1}})

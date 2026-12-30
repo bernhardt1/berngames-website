@@ -1,3 +1,4 @@
+import {noteTeam, saveNote} from '../_lib/turncat'
 import {body, json, player, sameOrigin, limit, UUID} from '../_lib/community'
 import {identity,actions,socialRead,socialWrite} from '../_lib/social'
 import levels from '../../platform/games.json'
@@ -22,13 +23,13 @@ async function totals(db:any){
     sum(p.latest>p.first_seen) AS next,
     sum(EXISTS(SELECT 1 FROM fv_clears c WHERE c.game=p.game AND c.player=p.player)) AS clear,
     sum(COALESCE(r.gold,0)) recentGold FROM per_player p LEFT JOIN fv_reactions r USING(player,game) GROUP BY p.game`).bind(Date.now()-30*86400000)])
- return Object.fromEntries(games.map(game=>[game,Object.assign({hearts:0,views:0,started:0,shares:0,saves:0,gold:0,more:0,visits:0,plays:0,seconds:0,taps:0,comments:0},...[counts,usage,posts,marks,shares,retention].map(s=>s.results.find((x:any)=>x.game===game)))]))
+ return Object.fromEntries(games.filter(game=>game!=='duel').map(game=>[game,Object.assign({hearts:0,views:0,started:0,shares:0,saves:0,gold:0,more:0,visits:0,plays:0,seconds:0,taps:0,comments:0},...[counts,usage,posts,marks,shares,retention].map(s=>s.results.find((x:any)=>x.game===game)))]))
 }
 // Cache only the anonymous projection. Never put a cookie, score ownership or notes into this response.
 async function snapshot(request:Request,db:any){
  const u=new URL(request.url)
  if(u.hostname!=='berngames.com'&&u.hostname!=='www.berngames.com')return {counts:await totals(db),asOf:Date.now()}
- const key=new Request(u.origin+'/api/flickvale?aggregate=v3')
+ const key=new Request(u.origin+'/api/flickvale?aggregate=v4')
  const cache=(globalThis as any).caches?.default
  const hit=await cache?.match(key)
  if(hit)return hit.json()
@@ -82,9 +83,10 @@ async function route(request:Request,env:any,platform:string,install?:string){
  const cloud=['sync','link','claim','unlink'].includes(action)
  if(!cloud&&action!=='submit'&&!games.includes(game))return bad()
  const max=action==='comment'?20:action==='claim'?12:action==='link'?10:action==='feedback'?20:action==='submit'?5:action==='post'?20:action==='play'?640:240
- if(!cloud&&!actions.includes(action)&&!['submit','post','comment','delete','play','signal','score','feedback','share','clear'].includes(action))return bad()
+ if(!cloud&&!actions.includes(action)&&!['noteTeam','noteGrant','submit','post','comment','delete','play','signal','score','feedback','share','clear'].includes(action))return bad()
  if(!await limit(request,db,'fv-'+action,max))return json({error:'Please try again later.'},429)
  const {id,headers}=install?{id:install,headers:{}}:await player(request,db),now=Date.now()
+ if(action==='noteTeam'||action==='noteGrant')return noteTeam(db,id,b,headers,alias)
  if(cloud){
   if(!env.PLATFORM)return json({error:'Sync unavailable'},503)
   const result=await env.PLATFORM.progress(id,{action,code:b.code,clears:b.clears})
@@ -102,13 +104,7 @@ async function route(request:Request,env:any,platform:string,install?:string){
   if(!validLevel||typeof b.note!=='string'||b.note.length>8000)return bad()
   const note=scrub(b.note)
   if(note.length<4)return bad()
-  const noteId=crypto.randomUUID()
-  const fingerprint=await digest([id,game,b.level,note.toLowerCase(),Math.floor(now/86400000)].join('/'))
-  const saved=await db.prepare('INSERT OR IGNORE INTO fv_feedback(id,game,stage,platform,build,note,created,fingerprint) VALUES(?,?,?,?,?,?,?,?)')
-   .bind(noteId,game,b.level,platform,build,note,now,fingerprint).run()
-  // Database is the outbox. A scheduled sweep requeues after transport failure.
-  if(saved.meta.changes)try{await env.NOTES.send({id:noteId})}catch{console.warn('Feedback queued for replay')}
-  return json({received:true},200,headers)
+  return saveNote(env,id,await alias(id),headers,game,b.level,platform,build,note,now)
  }
  if(action==='share'){
   if(typeof b.event!=='string'||!UUID.test(b.event))return bad()
