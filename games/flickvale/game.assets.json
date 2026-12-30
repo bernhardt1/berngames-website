@@ -28,7 +28,7 @@
       "id": "flickvale.capture.gold",
       "file": "covers/gold.jpg",
       "license": "Bern Games · in-game screenshot",
-      "sha256": "cb1a7b0d11adbe5644973221d6d5d78d04991e1080d4603fd6421b3ff9add2a8"
+      "sha256": "10bde2a42aea1c6311fdc97c0fc74f85c02c2d83df90d312ad6ea143a080e79e"
     },
     {
       "id": "flickvale.capture.helix",
@@ -307,27 +307,27 @@
     {
       "id": "flickvale.music.thaw1.mp3",
       "file": "music/thaw1.mp3",
-      "sha256": "44430ebdd1cbfa9a64537328601745bb7b2262a666e23c3fcb8898346b6c4f4c"
+      "sha256": "340d5935641606b3908d0b479647d14517beff3dd6ca3503f04228b35c7e01d3"
     },
     {
       "id": "flickvale.music.thaw2.mp3",
       "file": "music/thaw2.mp3",
-      "sha256": "a1b5c731fda33f9d830de6062cea42324d28c0f5c18536fe4f75d2a8dd81f189"
+      "sha256": "424b06f4df16534b6e1ce77b4cabca0148c290b15cec29767d708b171b22be04"
     },
     {
       "id": "flickvale.music.thaw3.mp3",
       "file": "music/thaw3.mp3",
-      "sha256": "cf6cbaa82784e2a31543d66a5f7bd231a8044832addcd30a5a15f2aab0e00fa0"
+      "sha256": "18243518700a26d334195275af6c3ea73f9faa1bc1818fcc728bfe44991c20e9"
     },
     {
       "id": "flickvale.music.thaw4.mp3",
       "file": "music/thaw4.mp3",
-      "sha256": "756cb998f5300db211bffd9ca138af7737ebc98f9bd58e13c6cd2162dacbe21d"
+      "sha256": "ab3cb753f9b92e1f34e279ac7581ac37ec6cdd62da035edd8799f9275a6e71ba"
     },
     {
       "id": "flickvale.music.thaw5.mp3",
       "file": "music/thaw5.mp3",
-      "sha256": "503b00ce4277dc0bc5cea66d0637101019ce9c0defeba556dc0139322802c0b2"
+      "sha256": "cb980da597f3fbb4899aff616c3118bf96e2222cdff13aa203c74c8580a29981"
     },
     {
       "id": "flickvale.music.tide.mp3",

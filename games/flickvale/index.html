@@ -386,6 +386,41 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 .teamLine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:9px 0;font-size:14px}
 #content .teamLine button{width:auto;margin:0;font-size:14px;flex-shrink:0}
 .teamLabel{display:block;width:100%;font:inherit;border:1px solid #0003;background:white;color:#191925;padding:12px;border-radius:12px;margin:10px 0}
+
+/* Round transitions leave the game in focus. System sheets keep their own UI. */
+#sheet.encore{--cut:23px;width:min(91vw,390px,63dvh);margin:auto auto max(var(--bot),6dvh);max-height:80dvh;border:1px solid color-mix(in srgb,var(--emblem) 50%,transparent);border-radius:var(--cut);background:var(--ground);box-shadow:0 14px 40px #08051a59;overflow:hidden}
+#sheet.encore::backdrop{background:linear-gradient(transparent 15%,#06041599);backdrop-filter:none}
+#sheet.encore header{position:relative;display:block;overflow:hidden;text-align:center;padding:20px 16px 6px;letter-spacing:-.8px;font-size:clamp(22px,3.6dvh,30px);text-shadow:0 2px 4px #0007;isolation:isolate}
+.encore header:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent,var(--ground) 98%),var(--scene) center 48%/cover;opacity:.44;z-index:-1}
+.encore .crest{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--emblem);text-transform:uppercase;font:950 12px Nunito;letter-spacing:2px;margin-bottom:6px}
+.encore .crest svg{width:32px;height:32px;filter:drop-shadow(0 2px 6px #0009)}
+.encore #close{position:absolute;right:8px;top:6px}
+.encore #content{padding:0 17px 10px}
+.encore #content p{text-align:center;margin:0 auto 12px;color:#fffdf2dc;font-size:14px;text-wrap:balance}
+.encore #content .primary{background:var(--emblem);color:var(--ground);border:0;box-shadow:inset 0 -4px 0 #0002,inset 0 2px 0 #fff6;font-size:18px;min-height:54px}
+.encore #content :is(.primary,.sub,.row){border-radius:calc(var(--cut) * .62)}
+.encore #content .row{border-left:4px solid var(--emblem);padding:9px 14px;background:#ffffff10}
+.encore #content .row small{color:#f2f5ffce}
+.encore #content .row b{color:var(--emblem)}
+.encore .roundLinks{display:flex;gap:2px;align-items:center;margin:7px 0 0;justify-content:space-evenly}
+.encore #content .roundLinks button{display:inline-flex;flex:auto;width:auto;min-width:44px;min-height:44px;margin:0;background:none;border:none;padding:0 3px;font-size:13px;color:#fffd;font-weight:800;white-space:nowrap}
+#sheet.scan{--cut:6px;border-block:2px solid var(--emblem)}
+.scan #sheetTitle{font:900 22px ui-monospace,monospace;letter-spacing:-1px;text-transform:uppercase}
+.scan .primary{clip-path:polygon(0 0,96% 0,100% 27%,100% 100%,4% 100%,0 73%)}
+#sheet.brush{--cut:5px;border-radius:4px 27px;border-block:3px double var(--emblem)}
+:is(.brush,.relic,.petal) #sheetTitle{font-family:Georgia,serif;font-weight:700;letter-spacing:-.3px}
+.brush #sheetTitle{font-style:italic}
+#sheet.relic{--cut:14px;outline:1px solid var(--emblem);outline-offset:-5px}
+#sheet.banner{--cut:14px;border-top:5px solid var(--emblem)}
+.banner #sheetTitle{font-weight:1000;text-transform:uppercase;font-style:italic}
+#sheet.petal{--cut:34px;border-radius:47px 16px}
+#sheet.jelly{--cut:32px;border:4px solid color-mix(in srgb,var(--emblem) 68%,transparent)}
+.jelly #sheetTitle{font-weight:1000;color:var(--emblem);text-shadow:0 3px 0 #200923}
+#sheet.encore .goldSeal{display:none}
+#sheet.encore .goldPanel h3{font-size:17px;margin:2px auto 8px;color:var(--emblem)}
+@media(max-height:580px){#sheet.encore{width:min(94vw,400px);max-height:93dvh;margin:auto}#sheet.encore header{padding:6px 10px}.encore .crest{margin:0}.encore .crest svg{height:20px}}
+@media(prefers-reduced-motion:no-preference){.encore .crest svg{animation:raiseSeal .38s ease-out}@keyframes raiseSeal{from{opacity:0;transform:translateY(9px) rotate(-18deg) scale(.65)}}}
+
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -420,4 +455,4 @@ body{--top:max(4px,env(safe-area-inset-top,0px));--shade:0 1px 3px #020518bc,0 2
 <dialog id="sheet" aria-labelledby="sheetTitle"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script type="module" src="play-190cb6efded2.js"></script></body></html>
+<script type="module" src="play-7bbb52dd3182.js"></script></body></html>
