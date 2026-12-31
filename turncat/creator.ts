@@ -1,8 +1,11 @@
 import {json,sameOrigin,limit,player,body,UUID} from '../functions/_lib/community'
 import {digest} from '../functions/_lib/notes'
 import {auth,session} from './auth'
-import {preflight,review,revision} from './moderate'
-import {inspect} from '../games/flickvale/build/kit.mjs'
+import {review,revision} from './moderate'
+import {inspect} from '../games/flickvale/build/format.mjs'
+import {ticket} from './files'
+import {catalog,metrics} from './metrics'
+import {upload} from './packages'
 const gameId=/^u[0-9a-f]{16}$/
 const fail=(error:string,status=400)=>json({error},status)
 const viewer=(r:Request)=>r.headers.get('Cookie')?.match(/(?:^|;\s*)bg_player=([0-9a-f-]{36})(?:;|$)/i)?.[1]||''
@@ -14,16 +17,22 @@ export async function creators(request:Request,env:any,ctx:any){
   if(path==='/api/creators/feed'){
    const first=url.searchParams.get('first')||''
    const id=viewer(request)
-   const feed=await rows("SELECT id,alias,spec,version,(SELECT coalesce(sum(heart),0) FROM fv_reactions WHERE game=f.id) hearts,(SELECT count(*) FROM fv_posts WHERE game=f.id AND status='public') comments,(SELECT count(*) FROM fv_activity WHERE game=f.id AND taps>0) plays FROM tc_feed f WHERE NOT EXISTS(SELECT 1 FROM tc_blocks b WHERE b.creator=f.owner AND b.player=?) AND NOT EXISTS(SELECT 1 FROM tc_reports r WHERE r.version=f.version AND r.reporter=?) ORDER BY (id=?) DESC,updated DESC LIMIT 48",id,id,gameId.test(first)?first:'')
-   return json({games:feed.map((g:any)=>({...g,counts:{hearts:g.hearts,comments:g.comments,plays:g.plays},spec:JSON.parse(g.spec)}))})
+   const maker=url.searchParams.get('maker')||''
+   const feed=await catalog(db,maker,id,gameId.test(first)?first:'')
+   return json({games:await metrics(db,feed),host:env.GAME_HOST})
   }
   if(path!=='/api/creators/me')return fail('Not found',404)
   const c=await session(db,request)
   if(!c)return json({creator:null})
-  const games=await rows("SELECT g.id,g.live,g.locked,v.id version,v.state,v.note,v.spec,v.created,EXISTS(SELECT 1 FROM tc_actions WHERE version=v.id) decided,(SELECT count(*) FROM tc_versions t WHERE t.game=g.id AND t.state='fix') returns,(SELECT count(*) FROM fv_activity a WHERE a.game=g.id AND a.taps>0) plays,(SELECT coalesce(sum(heart),0) FROM fv_reactions r WHERE r.game=g.id) hearts FROM tc_games g JOIN tc_versions v ON v.id=g.latest WHERE g.owner=? ORDER BY v.created DESC LIMIT 100",c.id)
-  return json({creator:c.alias,games:games.map((g:any)=>({...g,spec:JSON.parse(g.spec)}))})
+  const games=await rows("SELECT g.id,g.live,g.locked,v.id version,v.state,v.note,v.spec,v.created,EXISTS(SELECT 1 FROM tc_actions WHERE version=v.id) decided,(SELECT count(*) FROM tc_versions t WHERE t.game=g.id AND t.state='fix') returns FROM tc_games g JOIN tc_versions v ON v.id=g.latest WHERE g.owner=? ORDER BY v.created DESC LIMIT 100",c.id)
+  return json({creator:c.alias,games:await metrics(db,games)})
  }
  if(request.method!=='POST'||!sameOrigin(request))return fail('Open Turncat to continue.',403)
+ if(path==='/api/creators/upload'){
+  const maker=await session(db,request)
+  if(!maker)return fail('Sign in to upload your game.',401)
+  return upload(request,env,maker.id)
+ }
  let b
  try{b=await body(request)}catch{return fail('Expected a small JSON file.')}
  if(!b||typeof b!=='object')return fail('Invalid request.')
@@ -47,6 +56,12 @@ export async function creators(request:Request,env:any,ctx:any){
  }
  const c=await session(db,request)
  if(!c)return fail('Sign in with your Turncat passkey first.',401)
+ if(path==='/api/creators/preview'){
+  if(!UUID.test(b.version))return fail('Choose a version.')
+  const item=await stmt('SELECT id FROM tc_builds WHERE owner=? AND version=? AND ready=1',c.id,b.version).first()
+  if(!item)return fail('Version not found.',404)
+  return json({url:env.GAME_HOST+'/p/'+await ticket(db,item.id)+'/index.html'})
+ }
  if(path==='/api/creators/close'){
   if(b.confirm!==true)return fail('Confirm profile deletion first.')
   await db.batch([
@@ -72,13 +87,18 @@ export async function creators(request:Request,env:any,ctx:any){
  }
  if(path!=='/api/creators/publish')return fail('Not found',404)
  if(b.consent!==revision)return fail('Read and accept the current rules before publishing.')
- const errors=inspect(b.spec)
+ if(!UUID.test(b.build)||typeof b.title!=='string')return fail('Upload a web build and give it a title.',422)
+ const build=await stmt("SELECT * FROM tc_builds WHERE id=? AND owner=? AND ready=1 AND version IS NULL AND created>? ",b.build,c.id,now-86400000).first()
+ if(!build)return fail('Private upload expired or already submitted. Upload your game again.',404)
+ const meta=JSON.parse(build.meta)
+ const title=b.title.trim()
+ const errors=inspect({...meta,title})
  if(errors.length)return json({error:errors.join(' '),errors},422)
  if(!await limit(request,db,'tcPublish',60))return fail('Try again next hour.',429)
  const quota=await stmt('SELECT count(*) n FROM tc_versions WHERE created>? AND game IN (SELECT id FROM tc_games WHERE owner=?)',now-3600000,c.id).first()
  if(quota.n>=20)return fail('This profile has reached 20 submissions this hour. Try later.',429)
- const fields=['version','title','hero','levels','mode','world','good','bad','goal','seconds','speed','pattern']
- const spec=JSON.stringify(b.spec,fields),stamp=await digest(spec)
+ const spec=JSON.stringify({format:'web',title,bytes:meta.bytes,files:meta.files.length,tags:['arcade']})
+ const stamp=await digest(JSON.stringify([build.stamp,title,meta.files.map((f:any)=>[f.path,f.bytes])]))
  if(await stmt("SELECT id FROM tc_versions WHERE stamp=? AND state='live' AND game<>?",stamp,existing?.id||'').first())return fail('This exact game is already live. Make it your own before publishing.',409)
  if(!existing&&(await stmt('SELECT count(*) n FROM tc_games WHERE owner=?',c.id).first()).n>=100)return fail('Update an existing project. This creator has 100 projects.',409)
  if(existing){
@@ -91,6 +111,8 @@ export async function creators(request:Request,env:any,ctx:any){
   await db.batch([
    ...existing?[]:[stmt('INSERT INTO tc_games(id,owner,updated) VALUES(?,?,?)',game,c.id,now)],
    stmt("INSERT INTO tc_versions(id,game,spec,stamp,state,created,updated,rules) VALUES(?,?,?,?,'queued',?,?,?)",id,game,spec,stamp,now,now,revision),
+   stmt('INSERT INTO tc_publications(build,version) VALUES(?,?)',build.id,id),
+   stmt('UPDATE tc_builds SET version=? WHERE id=? AND version IS NULL',id,build.id),
    stmt('UPDATE tc_games SET latest=? WHERE id=? AND owner=?',id,game,c.id)
   ])
  }catch(e){if(String(e).includes('UNIQUE'))return fail('A version is already being reviewed.',409);throw e}

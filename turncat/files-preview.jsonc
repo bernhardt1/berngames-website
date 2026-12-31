@@ -1,0 +1,20 @@
+{
+  "name": "turncat-playfiles-preview",
+  "main": "playfiles.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "berngames-community-preview",
+      "database_id": "713e2318-3511-4d8c-91ec-9e62a44b98c6"
+    }
+  ],
+  "vars": {
+    "SITE": "https://turncat-studio-preview.berngameshq.workers.dev"
+  }
+}

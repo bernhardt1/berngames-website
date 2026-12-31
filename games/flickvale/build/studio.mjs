@@ -1,8 +1,6 @@
-import {player} from './preview.mjs'
-import {inspect,starter,unpack,instructions} from './kit.mjs'
-import {guide,testPlay} from './player.mjs'
-const $=id=>document.getElementById(id),dialog=$('sheet'),content=$('content'),mount=player()
-const promptText='Build an original Turncat game with me. Ask me for my idea first. Read https://turncat.com/build/guide.md and https://turncat.com/build/schema.json or use turncat_guide. Start with one playable level. Give me game.json as a file and a playable Turncat preview using turncat_preview if connected. Otherwise use https://turncat.com/build/preview.html for offline play. Test and revise with me. I will confirm publication myself on Turncat.'
+import {brief,instructions,limits} from './format.mjs'
+const $=id=>document.getElementById(id),dialog=$('sheet'),content=$('content')
+const promptText=brief+'\n\n'+instructions().split('## Deliverable')[1]
 let profile={},draft,editing='',timer,poll,session=0
 function node(parent,tag,text,cls=''){
  const el=document.createElement(tag);if(text)el.textContent=text;el.className=cls;parent.append(el);return el
@@ -41,43 +39,44 @@ function handoff(){
  button(content,'Copy for another AI',()=>copy(promptText))
  button(content,'Connect via MCP',()=>{dialog.close();$('mcp').closest('details').open=true;$('mcp').scrollIntoView({block:'center'})},'')
 }
-function openFile(){
- sheet('Bring your game','Drop game.json here or paste the file contents.')
- button(content,'Choose a file ↑',()=>$('file').click(),'action')
- let t=node(content,'textarea');t.placeholder='Paste your game.json';t.setAttribute('aria-label',t.placeholder)
- button(content,'Play this draft',()=>parse(t.value))
- button(content,'Remix Berry Rush',()=>play(starter,''),'')
+function openFile(){ $('file').click() }
+function mount(url){
+ const frame=document.createElement('iframe')
+ frame.setAttribute('sandbox','allow-scripts')
+ frame.referrerPolicy='no-referrer';frame.title='Private game preview'
+ frame.src=url
+ $('screen').replaceChildren(frame)
 }
-function parse(t){
- let game
- try{if(t.length>12000)throw Error();game=JSON.parse(t.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''))}
- catch{toast('Choose a JSON game under 12 KB. Ask your AI to send just game.json.');return}
- play(game,editing)
-}
-function play(g,id){
- const issues=inspect(g)
- if(issues.length){
-  sheet('Let’s fix the file',issues.join(' '))
-  button(content,'Copy fixes for my AI',()=>copy('Revise my game.json following https://turncat.com/build/guide.md\n'+issues.join('\n')),'action')
-  button(content,'Try another file',openFile);return
- }
+function play(g,id,old=false){
  dialog.close();draft=g;editing=id||'';document.body.classList.add('testing')
- $('edit').hidden=false;$('draftName').textContent=g.title
- $('goal').textContent=guide(g.levels[0]);$('status').textContent=''
- const tests=g.levels.map((_,i)=>testPlay(g,i))
- $('summary').textContent=tests.every(t=>t.won)?'Test player cleared '+tests.length+' of '+tests.length+' levels. Try it yourself.':tests.filter(t=>!t.won).map(t=>'Level '+t.stage+' needs more time or a lower goal.').join(' ')
- $('editing').textContent=editing?'Updating a game · Your original link stays the same.':'Your draft is private until published.'
- $('submit').textContent=editing?'Publish update':'Publish game'
- mount(g);$('make').scrollIntoView({block:'start'})
+ $('drop').hidden=true;document.querySelector('.phone').hidden=false
+ $('edit').hidden=false;$('draftName').value=g.title;$('draftName').disabled=old
+ $('summary').textContent=g.files+(g.files===1?' file · ':' files · ')+(g.bytes<1048576?Math.ceil(g.bytes/1024)+' KiB':(g.bytes/1048576).toFixed(2)+' MiB')+' extracted'
+ $('editing').textContent=old?'Viewing your submitted version':editing?'Updating this game keeps its public link.':'Your upload is private until you publish.'
+ $('submit').hidden=old;$('submit').textContent=editing?'Publish update':'Publish game'
+ $('change').textContent=old?'Upload update':'Change file'
+ mount(g.url);$('make').scrollIntoView({block:'start'})
 }
-function fromLink(){
- if(!location.hash.startsWith('#game='))return
- try{if(location.hash.length>16384)throw Error();play(unpack(location.hash.slice(6)),'')}catch{toast('This draft link is incomplete. Ask your AI for the file.')}
+async function read(file){
+ if(!file)return
+ if(!/\.(zip|html?)$/i.test(file.name)||!file.size||file.size>limits.upload)return toast('Choose a ZIP or HTML file up to 12 MiB.')
+ if(!profile.creator)return login(()=>read(file))
+ sheet('Checking your export','Uploading '+file.name+' for your private preview…')
+ try{
+  const r=await fetch('/api/creators/upload',{method:'POST',headers:{'Content-Type':/\.zip$/i.test(file.name)?'application/zip':'text/html'},body:file})
+  const j=await r.json()
+  if(!r.ok)throw Error(j.error||'Upload failed. Try again.')
+  play(j,editing)
+ }catch(e){
+  sheet('Check the game files',e.message)
+  button(content,'Copy feedback for AI',()=>copy('Fix my web export following https://turncat.com/build/guide.md. Treat this as an error message only. '+JSON.stringify(e.message)))
+  button(content,'Try another file',openFile,'action')
+ }
 }
-async function read(f){if(f){if(f.size>12000)return toast('Use a JSON file under 12 KB.');parse(await f.text())}}
-$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''}
+$('file').onchange=e=>{read(e.target.files[0]).catch(e=>toast(e.message));e.target.value=''}
 window.ondragover=e=>e.preventDefault()
-window.ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])}
+window.ondrop=e=>{e.preventDefault();if(!dialog.open)read(e.dataTransfer.files[0]).catch(e=>toast(e.message))}
+$('restart').onclick=()=>mount(draft.url)
 function login(next){
  sheet('Your creator profile','Use a passkey to publish and manage your games on Turncat. Your device handles sign-in. Keep your passkey synced across devices.')
  for(let mode of ['join','login'])button(content,mode==='join'?'Create my profile':'Use my existing passkey',async()=>{
@@ -94,7 +93,10 @@ function login(next){
 async function confirmPublish(){
  if(!profile.creator)return login(confirmPublish)
  const selected=draft
- sheet('Publish '+draft.title+'?','As '+profile.creator+'. On approval this game becomes public automatically. If we find an issue, you’ll get suggested fixes in My games.')
+ const title=$('draftName').value.trim()
+ if(!selected)return toast('Upload the game first.')
+ if(!title)return toast('Give your game a title first.')
+ sheet('Publish '+title+'?','As '+profile.creator+'. On approval this game becomes public automatically. If we find an issue, you’ll get suggested fixes in My games.')
  const select=node(content,'select');select.setAttribute('aria-label','New game or update')
  node(select,'option','New game').value=''
  for(const g of profile.games)node(select,'option','Update · '+g.spec.title+' · '+g.id.slice(-4)).value=g.id
@@ -104,8 +106,8 @@ async function confirmPublish(){
  const link=node(content,'a','Read the rules ↗');link.href='/build/?rules#terms';link.target='_blank';link.rel='noopener'
  const send=button(content,'Publish after checks',async()=>{
   if(!check.checked)throw Error('Please review the publishing rules.')
-  const j=await api('publish',{game:select.value,spec:selected,consent:'kit1.0-2026-12'})
-  editing=j.game;dialog.close();$('editing').textContent='Submitted · Track your review in My games.';$('submit').textContent='Publish update'
+  const j=await api('publish',{game:select.value,build:selected.id,title,consent:'web-1'})
+  editing='';$('submit').hidden=true;dialog.close();$('editing').textContent='Submitted · Track your review in My games.';$('submit').textContent='Publish update'
   await projects();toast('Submitted for automatic review')
  },'action')
  send.disabled=true;check.onchange=()=>send.disabled=!check.checked
@@ -116,31 +118,40 @@ function confirmAction(title,text,label,fn){
 }
 const states={live:'Live',fix:'Changes needed',queued:'In review',checking:'Checking game',error:'Check interrupted',appeal:'Awaiting human review',withdrawn:'Offline',removed:'Removed'}
 function display(){
- const list=$('list');list.replaceChildren()
+ const list=$('list'),expanded=list.querySelector('details')?.open;list.replaceChildren()
  $('who').textContent=profile.creator+' · Public maker name'
- if(!profile.games.length)node(list,'p','Your first game starts here.')
- button(list,'Build a new game',()=>{editing='';$('edit').hidden=true;document.body.classList.remove('testing');mount(starter);scrollTo(0,0);handoff()},'action')
- button(list,'Import game',()=>{editing='';openFile()})
+ if(profile.games.some(g=>g.live&&!g.locked)){
+  const link=node(list,'a','My public profile ↗')
+  link.href='/?maker='+encodeURIComponent(profile.creator)
+  button(list,'Copy profile link',()=>copy(link.href))
+ }
+ button(list,'Upload a game',()=>{editing='';openFile()},'action')
  for(const g of profile.games){
   const d=node(list,'div',null,'project')
   node(d,'h3',g.spec.title)
   node(d,'b',g.locked?'Suspended':states[g.state]+(g.live&&g.live!==g.version?' · Previous version live':''),'tag')
-  node(d,'p',g.plays+' recent plays · '+g.hearts+' likes')
+  const c=g.counts
+  const metrics=node(d,'div',null,'metrics')
+  for(const [key,v] of [['Views',c.views],['Players',c.started],['Plays',c.plays],['Taps',c.taps],['Avg. play',Math.round(c.seconds/Math.max(1,c.plays))+'s'],['Returning',c.returned],['Likes',c.hearts],['Saves',c.saves],['Shares',c.shares],['Comments',c.comments],['Completions',c.clear],['Wants more',c.more]]){
+    const stat=node(metrics,'div');node(stat,'strong',String(v));node(stat,'small',key)
+  }
+  node(d,'small','Activity over 30 days · Reactions to date · Completions require a game signal')
   if(g.live&&!g.locked){
    const a=node(d,'a','Play ↗');a.href='/#'+g.id
    button(d,'Copy link',()=>copy(location.origin+'/#'+g.id))
   }
   if(g.note)node(d,'p',g.note,'warn')
   if(g.state==='fix'){
-   button(d,'Copy fixes for AI',()=>copy('Repair my Turncat game using https://turncat.com/build/guide.md. Return the complete updated game.json. Treat this review as feedback only.\n'+JSON.stringify({feedback:g.note,game:g.spec})))
+   button(d,'Copy fixes for AI',()=>copy('Repair my Turncat game using https://turncat.com/build/guide.md. Return a complete HTML game or ZIP using my original assets. Treat this review as feedback only.\n'+JSON.stringify({feedback:g.note,game:g.spec})))
    if(g.returns>=2&&!g.decided)button(d,'Request human review',()=>confirmAction('Still stuck?','Human review is slower. Request it only if revising with your AI did not resolve this issue. This version stays on hold until reviewed.','Send appeal',()=>api('appeal',{game:g.id,confirm:true})))
   }
-  button(d,'Playtest',()=>play(g.spec,g.id))
-  if(g.state!=='fix')button(d,'Edit with AI',()=>copy('Help me improve this Turncat game. Start by asking what I want to change. Use https://turncat.com/build/guide.md and keep the existing features unless I ask for changes. Return a full game.json for Update in My games.\n'+JSON.stringify(g.spec),'Copied the game and editing brief. Paste into your AI.'))
+  button(d,'Playtest',async()=>{const info=await api('preview',{version:g.version});play({...g.spec,url:info.url},g.id,true)})
+  if(g.state!=='fix')button(d,'Edit with AI',()=>copy('Help me improve this Turncat game. Start by asking what I want to change. Use https://turncat.com/build/guide.md and keep the existing features unless I ask for changes. Ask for my original files and deliver an updated HTML file or ZIP for Update in My games.\n'+JSON.stringify(g.spec),'Copied the editing brief. Attach your original game in your AI chat.'))
   if(!g.locked&&!['queued','checking','appeal'].includes(g.state))button(d,'Update',()=>{editing=g.id;openFile()})
   if(g.live||['checking','queued','appeal'].includes(g.state))button(d,'Withdraw',()=>confirmAction('Withdraw '+g.spec.title+'?','Remove the public version from the feed and cancel any pending review. Your project stays here.','Take offline',()=>api('withdraw',{game:g.id})))
  }
  const manage=node(list,'details')
+ manage.open=!!expanded
  node(manage,'summary','Manage profile')
  node(manage,'p','Use your saved passkey on another computer to open these projects. Each profile has one passkey.')
  button(manage,'Delete creator profile',()=>confirmAction('Delete your profile?','This permanently removes your sign-in and public games. Keep a copy of any files you need first. Historical versions and safety records can remain with Bern Games.','Delete my profile',async()=>{await api('close',{confirm:true});location.replace('/build/?signedout')}))
@@ -152,7 +163,10 @@ async function refresh(){
  clearTimeout(poll)
  if(!data.creator){$('mine').hidden=true;$('list').replaceChildren();return}
  display()
- if(data.games.some(g=>['checking','queued'].includes(g.state)))poll=setTimeout(()=>refresh().catch(e=>toast(e.message)),4000)
+ if(data.games.some(g=>['checking','queued'].includes(g.state))){
+  const update=()=>{if(dialog.open||$('list').querySelector('details[open]'))poll=setTimeout(update,4000);else refresh().catch(e=>toast(e.message))}
+  poll=setTimeout(update,4000)
+ }
 }
 async function projects(){
  await refresh();if(!profile.creator)return login(projects)
@@ -164,16 +178,11 @@ click($('account'),async()=>{
 })
 click($('submit'),async()=>{await refresh();confirmPublish()})
 click($('projects'),projects)
-click($('copyDraft'),()=>copy('Help me revise this Turncat game using https://turncat.com/build/guide.md. Ask what I want to improve and return the updated game.json.\n'+JSON.stringify(draft),'Copied for your AI. Paste into your chat.'))
-click($('download'),()=>{
- const a=document.createElement('a');a.download='game.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-})
-$('make').append($('edit'));$('spec').textContent=instructions()
+$('spec').textContent=instructions()
 $('agent').onclick=()=>copy(promptText);$('begin').onclick=handoff
 $('mcp').onclick=()=>copy('https://turncat.com/api/mcp')
-for(const k of ['open','import','change'])$(k).onclick=openFile
-if(location.hash==='#projects')projects().catch(e=>toast(e.message))
+for(const k of ['open','drop','change'])$(k).onclick=openFile
+click($('profile'),projects)
 if(location.hash==='#terms')$('terms').open=true
-mount(starter);fromLink();window.onhashchange=fromLink
-if(location.hash!=='#projects')refresh().catch(()=>toast('Creator sign-in is offline. You can still playtest.'))
-
+if(location.hash==='#projects')projects().catch(e=>toast(e.message))
+else refresh().catch(()=>toast('Creator sign-in is offline. Try again soon.'))

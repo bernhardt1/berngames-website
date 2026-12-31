@@ -1,0 +1,20 @@
+{
+  "name": "turncat-playfiles",
+  "main": "playfiles.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "berngames-community",
+      "database_id": "1e386c44-efc2-4160-9580-534be69ae4a4"
+    }
+  ],
+  "vars": {
+    "SITE": "https://turncat.com"
+  }
+}

@@ -38,5 +38,14 @@
     "crons": [
       "* * * * *"
     ]
-  }
+  },
+  "vars": {
+    "GAME_HOST": "https://turncat-playfiles-preview.berngameshq.workers.dev"
+  },
+  "browser": {
+    "binding": "BROWSER"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
 }

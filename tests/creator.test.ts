@@ -1,15 +1,30 @@
-import {test} from 'node:test'
+import {test,mock} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
 import {creators} from '../turncat/creator'
 import {connector} from '../turncat/mcp'
-import {revision,review,judge} from '../turncat/moderate'
-import {starter,unpack,inspect} from '../games/flickvale/build/kit.mjs'
+import {revision,review} from '../turncat/moderate'
+import {inspect} from '../games/flickvale/build/format.mjs'
+import {unpack} from '../turncat/packages'
+import files from '../turncat/playfiles'
+import {zipSync,strToU8} from 'fflate'
+import puppeteer from '@cloudflare/puppeteer'
+import {classify} from '../turncat/screen'
 import {digest} from '../functions/_lib/notes'
 import {onRequest} from '../functions/api/flickvale'
 const origin='https://turncat.com'
+const host='https://isolated.example'
+const run=async(_:string,{questions}:any)=>({answers:Object.fromEntries(Object.keys(questions).map(k=>[k,{noul:k==='tag_puzzle'?0.9:0.01}]))})
+const reject=async(...args:any[])=>{const v=await run(args[0],args[1]);v.answers.fraud.noul=.8;return v}
+mock.method(puppeteer,'launch',async()=>({
+ async newPage(){
+  let child=''
+  return {setViewport(){},setRequestInterception(){},on(){},goto(u:string){child=u.replace('/test/','/p/')+'/index.html'},
+    screenshot(){return 'AA=='},touchscreen:{tap(){}},frames:()=>[{url:()=>child,evaluate:()=>''}]}
+ },close(){}
+}))
 function setup(){
  const db=new DatabaseSync(':memory:')
  for(const f of readdirSync('migrations').sort())db.exec(readFileSync('migrations/'+f,'utf8'))
@@ -21,7 +36,7 @@ function setup(){
   batch(stmts:any[]){return stmts.map(s=>s.isRead?s.all():s.run())}
  }
  const jobs:Promise<any>[]=[]
- const env={DB,AI:{run:async()=>({response:'PASS'})}}
+ const env:any={DB,AI:{run},GAME_HOST:host,SITE:origin}
  const call=async(path:string,cookie='',data?:any,from=origin)=>{
   const request=new Request(origin+'/api/'+(path==='flickvale'?path:'creators/'+path),{method:data?'POST':'GET',headers:{cookie,origin:from,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined})
   return path==='flickvale'?onRequest({request,env}):creators(request,env,{waitUntil:(p:any)=>jobs.push(p)})
@@ -32,25 +47,59 @@ function setup(){
   db.prepare("INSERT INTO tc_auth VALUES(?,'session',?,?)").run(await digest(key),id,Date.now()+60000)
   return '__Host-turncat='+key
  }
- const publish=async(cookie:string,title:string,game?:string)=>call('publish',cookie,{game,spec:{...starter,title},consent:revision})
+ const upload=async(cookie:string,title:string)=>{
+  const data='<!doctype html><title>'+title+'</title><button>Play</button>'
+  return creators(new Request(origin+'/api/creators/upload',{method:'POST',headers:{cookie,origin,'Content-Type':'text/html','Content-Length':String(Buffer.byteLength(data))},body:data}),env,{})
+ }
+ const publish=async(cookie:string,title:string,game?:string)=>{
+  const r=await upload(cookie,title)
+  if(!r.ok)return r
+  return call('publish',cookie,{game,build:(await r.json() as any).id,title,consent:revision})
+ }
  const list=async(cookie='')=>(await (await call('feed',cookie)).json() as any).games
- return {call,env,db,maker,publish,list,finish:async()=>Promise.all(jobs)}
+ return {call,env,db,maker,upload,publish,list,finish:async()=>Promise.all(jobs)}
 }
-test('untrusted drafts stay data and MCP cannot write',async()=>{
- for(const input of [null,{},[],{...starter,src:'bad'}, {...starter,levels:[null]}, {...starter,title:'https'}, {...starter,title:'Unicode💀'}, {...starter,hero:'../../bad'}, {...starter,levels:[{...starter.levels[0],goal:60,seconds:12}]}])assert.ok(inspect(input).length)
- const tool=async(name:string,game=starter)=>await (await connector(new Request(origin+'/api/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:1,jsonrpc:'2.0',method:'tools/call',params:{name,arguments:{game}}})}))).json() as any
+test('custom web exports, path and file limits and read-only connector',async()=>{
+ const entry=strToU8('<title>Beacon</title><canvas></canvas><script src="js/g.js"></script>')
+ const {meta}=unpack(zipSync({'dist/index.html':entry,'dist/js/g.js':strToU8('let x=2;')}))
+ assert.equal(meta.title,'Beacon');assert.equal(meta.files[1].path,'js/g.js')
+ for(const name of ['../a.png','evil.exe','Index.HTML','file.zip','nested/.key','abc%20.png']){
+  assert.throws(()=>unpack(zipSync({'index.html':entry,[name]:entry})))
+ }
+ assert.throws(()=>unpack(strToU8('<script src="https://example.org/game.js"></script>'),true))
+ assert.ok(inspect({files:[{path:'index.html',bytes:9*1048576}]}).length)
+ const tool=async(name:string,args:any={})=>await (await connector(new Request(origin+'/api/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:1,jsonrpc:'2.0',method:'tools/call',params:{name,arguments:args}})}))).json() as any
  assert.ok((await tool('publish')).error)
- assert.ok((await tool('turncat_preview',{...starter,title:'<bad>'})).result.isError)
- const reply=(await tool('turncat_preview')).result.content[0].text
- assert.deepEqual(unpack(reply.split('#game=')[1].split('\n')[0]),starter)
+ assert.ok((await tool('turncat_check')).result.isError)
+ assert.equal((await tool('turncat_check',{files:[{path:'index.html',bytes:100}]})).result.isError,false)
+})
+test('private builds are scoped to one account, use short preview links and only play publicly while live',async()=>{
+ const {call,env,maker,finish,upload,db}=setup(),a=await maker(),b=await maker()
+ const draft:any=await (await upload(a,'Nova')).json()
+ const play=(u:string)=>files.fetch(new Request(u),env)
+ const privateBuild=await play(draft.url)
+ assert.equal(privateBuild.status,200)
+ assert.match(privateBuild.headers.get('Content-Security-Policy')!,/sandbox allow-scripts;/)
+ db.exec('UPDATE tc_previews SET expires=0')
+ assert.equal((await play(draft.url)).status,404)
+ const data={build:draft.id,title:'Nova',consent:revision}
+ assert.equal((await call('publish',b,data)).status,404)
+ const {game,version}:any=await (await call('publish',a,data)).json()
+ const live=host+'/g/'+version+'/index.html'
+ assert.equal((await play(live)).status,404)
+ assert.equal((await call('publish',a,data)).status,404)
+ await finish()
+ assert.equal((await play(live)).status,200)
+ await call('withdraw',a,{game})
+ assert.equal((await play(live)).status,404)
 })
 test('server ownership, real social API, safe updates, appeal only by request',async()=>{
  const {call,db,env,maker,publish,list,finish}=setup()
  const a=await maker(),b=await maker()
  assert.equal((await publish('','Aurora')).status,401)
  assert.equal((await call('publish',a,{},'https://example.net')).status,403)
- assert.equal((await call('publish',a,{spec:starter})).status,400)
- assert.equal((await call('publish',a,{spec:{...starter,url:'anything'},consent:revision})).status,422)
+ assert.equal((await call('publish',a,{spec:{}})).status,400)
+ assert.equal((await call('publish',a,{spec:{url:'anything'},consent:revision})).status,422)
  let first:any=await (await publish(a,'Aurora')).json();await finish()
  assert.equal((await list()).length,1)
  const game=first.game
@@ -63,7 +112,7 @@ test('server ownership, real social API, safe updates, appeal only by request',a
  assert.equal((await publish(a,'Aurora',game)).status,409)
  await publish(a,'Aurora Skies',game);await finish()
  assert.equal((await list())[0].spec.title,'Aurora Skies')
- env.AI.run=async()=>({response:'FIX | Please use an original title.'})
+ env.AI.run=reject
  await publish(a,'Change One',game);await finish()
  assert.equal((await call('appeal',a,{game,confirm:true})).status,409)
  await publish(a,'Change Two',game);await finish()
@@ -82,18 +131,31 @@ test('late results and missing model responses cannot publish',async()=>{
  const {call,env,maker,publish,list,finish,db}=setup()
  const a=await maker()
  let resolve:any
- env.AI.run=()=>new Promise(r=>resolve=r)
+ let release:any
+ const barrier=new Promise<void>(r=>release=r)
+ env.AI.run=async(...args:any[])=>{await barrier;return run(args[0],args[1])}
  const {game}:any=await (await publish(a,'Race')).json()
  assert.equal((await list()).length,0)
  assert.equal((await publish(a,'Retry',game)).status,409)
- await call('withdraw',a,{game});resolve({response:'PASS'});await finish()
+ await call('withdraw',a,{game});release();await finish()
  assert.equal((await list()).length,0)
  env.AI.run=async()=>({response:'maybe'})
  const {version}:any=await (await publish(a,'Unknown',game)).json();await finish()
  for(let i=0;i<2;i++)await review(env,version)
  assert.equal(db.prepare('SELECT state FROM tc_versions WHERE id=?').get(version)?.state,'error')
  assert.equal((await list()).length,0)
- await assert.rejects(judge({run:async()=>({response:'PASS except...'})},starter))
+ await assert.rejects(classify({run:async()=>({response:'PASS except...'})},'game',{}))
+})
+test('review service rate limits wait without flagging the game or releasing it',async()=>{
+ const {env,maker,publish,finish,list,db}=setup()
+ env.AI.run=async()=>{throw Error('429 Rate limit exceeded')}
+ const {version}:any=await (await publish(await maker(),'Busy')).json();await finish()
+ const item=db.prepare('SELECT state,attempts FROM tc_versions WHERE id=?').get(version)
+ assert.equal(item?.state,'queued');assert.equal(item?.attempts,0)
+ assert.equal((await list()).length,0)
+ env.AI.run=run
+ await review(env,version)
+ assert.equal((await list()).length,1)
 })
 test('block, hide individual reports and suspend on three independent serious flags',async()=>{
  const {call,maker,publish,list,finish}=setup()
@@ -116,7 +178,7 @@ test('only explicit decisions can grant an appeal and deletion removes access an
  const a=await maker()
  const {game}:any=await (await publish(a,'Snowfall')).json();await finish()
  const action=(v:string,k:string)=>db.prepare("INSERT INTO tc_actions VALUES(NULL,?,?,?)").run(v,k,Date.now())
- env.AI.run=async()=>({response:'FIX | Change this title.'})
+ env.AI.run=reject
  await publish(a,'Snowfall Two',game);await finish()
  const {version}:any=await (await publish(a,'Snowfall Three',game)).json();await finish()
  assert.throws(()=>action(version,'grant'))

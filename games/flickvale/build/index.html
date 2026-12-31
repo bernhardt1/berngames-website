@@ -1,54 +1,67 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Build a game · Turncat</title><meta name="description" content="Make a game with your AI. Playtest it locally, publish it on Turncat and share it with friends.">
+<title>Publish a game · Turncat</title><meta name="description" content="Upload a web game to your creator profile. Test it, publish and reach players on Turncat.">
 <link rel="icon" href="/icons/192.png"><link rel="stylesheet" href="creator.css"><script defer src="passkey.js"></script><script type="module" src="studio.mjs"></script></head>
 <body>
 <header><a class="brand" href="/" aria-label="Play Turncat"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><g transform="rotate(-10 50 50) translate(4 4) scale(.91)"><path fill-rule="evenodd" d="M17 40L20 17Q20 12 25 15L42 26Q50 24 58 26L75 15Q80 12 80 17L83 39C88 73 49 66 37 70C33 72 35 77 41 77C67 79 80 72 85 59C89 71 78 88 42 88C21 88 19 75 26 63Q15 56 17 40Z M32 42C31 54 39 57 45 52C45 48 42 42 32 42Z M68 42C58 42 55 48 55 52C61 57 69 54 68 42Z"/></g></svg>Turncat</a><div class="nav"><a href="#rules">Guide</a><button id="projects">My games</button><button class="ink" id="account">Sign in</button></div></header>
 <main>
 <section class="intro" id="make">
  <article>
-  <div class="tag"><i></i> Turncat Studio</div>
-  <h1>What if you <br>could <em>play</em><br>your idea<span>?</span></h1>
-  <p>Tell your AI what would be fun. Try it in your browser, tweak it together, then publish it here.</p>
-  <div class="stack"><button class="action" id="begin">Build with AI <span>↗</span></button>
-  <button class="hollow" id="open">Bring my game <span>↑</span></button></div>
-  <small id="small">Start with ChatGPT, Claude or another coding assistant.</small>
+  <div class="tag"><i></i>Turncat Studio</div>
+  <h1>Your game. <br>Their next <br><em>favorite.</em></h1>
+  <p>Upload your finished game. Once approved, it goes live on your profile and can show up in players’ feeds.</p>
+  <div class="stack"><button class="action" id="open">Upload a game <span>↑</span></button>
+  <button class="hollow" id="begin">Build with AI <span>↗</span></button></div>
+  <small>One HTML file or ZIP · Up to 12 MiB</small>
  </article>
  <div class="scene">
   <div class="orbit"></div><div class="starburst">✳</div>
-  <div class="phone"><canvas id="play" width="720" height="1280" aria-label="Playable game preview"></canvas><button id="result" hidden></button>
-  <div class="bar"><div><strong id="name"></strong><small id="stage"></small></div><button aria-label="Restart" id="restart">↺</button><button aria-label="Next level" id="skip">→</button></div></div>
-  <div id="live">Try me ↗</div>
+  <button id="drop" aria-label="Choose a game file">
+   <svg viewBox="0 0 300 246" aria-hidden="true"><g stroke="#1c1831" stroke-linejoin="round" stroke-width="5">
+   <g transform="rotate(-13 130 120)"><rect x="54" y="36" width="178" height="186" rx="24" fill="#201b38"/><rect x="54" y="28" width="178" height="186" rx="24" fill="#ffdb50"/></g>
+   <g transform="rotate(9 165 120)"><path d="M87 49Q87 26 110 26H210L258 74V198Q258 221 235 221H110Q87 221 87 198Z" fill="#1c1831"/>
+   <path d="M87 41Q87 18 110 18H210L258 66V190Q258 213 235 213H110Q87 213 87 190Z" fill="#fffdf5"/>
+   <path d="M210 18V52Q210 66 225 66H258Z" fill="#cbc1ff"/>
+   <path d="M154 169V121H119L170 65L223 121H188V169Z" fill="#7d65ff"/></g></g></svg>
+   <strong>Drop your game here</strong><span>or choose a file</span>
+  </button>
+  <div class="phone" hidden><div id="screen"></div><div class="bar"><strong>Private preview</strong><button aria-label="Restart preview" id="restart">↺</button></div></div>
+ </div>
+ <div id="edit" hidden><div class="tag"><i></i>Private playtest</div>
+  <label class="titleLabel">Game title<input id="draftName" maxlength="60" autocomplete="off" placeholder="Name your game"></label>
+  <p id="summary"></p><p id="editing"></p>
+  <div class="stack"><button class="action" id="submit">Publish game</button><button class="hollow" id="change">Change file</button></div>
+  <small>Test it in the phone frame. Only you and anyone with your temporary preview link can play this upload before approval.</small>
  </div>
 </section>
-<section id="edit" hidden>
- <div class="tag">Your playtest</div><h2 id="draftName"></h2><p id="goal"></p>
- <div id="summary" class="notice"></div>
- <div class="stack"><button class="action" id="submit">Publish game</button><button class="hollow" id="change">Change file</button><button id="copyDraft">Copy for AI</button><button id="download">Save JSON ↓</button></div>
- <small id="editing"></small><div id="status" role="status"></div>
-</section>
-<section id="mine" hidden><h2>My games</h2><p id="who"></p><div id="list"></div></section>
+<section id="mine" hidden><div class="tag">Creator profile</div><h2>My games</h2><p id="who"></p><div id="list"></div></section>
 <section class="steps">
- <h2>From idea to feed.</h2>
- <div class="columns">
- <div><b>01</b><h3>Describe it</h3><p>Give your AI the Turncat guide and an idea. Ask for a playable first level and a game.json file.</p><button id="agent">Copy the prompt ↗</button></div>
- <div><b>02</b><h3>Try it locally</h3><p>Download the player once. Open it on your computer and drop in your game. Keep asking for changes until it feels right.</p><a href="preview.html" download="Turncat Player.html">Get the local player ↓</a></div>
- <div><b>03</b><h3>Send it out</h3><p>Sign in with a passkey and press Publish. Passing games go straight into Turncat. If a check fails, copy the feedback back to your AI.</p><button id="import">Open my game ↑</button></div>
- </div>
+<h2>From file to feed.</h2>
+<div class="columns">
+<div><b>01</b><h3>Make it yours</h3><p>Any genre, engine or style. Build a game that runs in a browser. Use your own art and sound, or anything you have permission to publish.</p><button id="agent">Copy the AI brief ↗</button></div>
+<div><b>02</b><h3>Test your export</h3><p>Play on your computer, then check the uploaded game in a phone-sized frame. Keep all the files together in one upload.</p><a href="guide.md">Read export requirements ↗</a></div>
+<div><b>03</b><h3>Meet your players</h3><p>Approved games appear on your public profile. See how many people played, how long they stayed and how often they came back.</p><button id="profile">Open my profile ↗</button></div>
+</div>
 </section>
 <section id="rules">
- <h2>Creator guide</h2>
- <details><summary>What can I make?</summary><p>Mix catching, jumping, shooting, popping, memory and matching in up to 12 levels. Choose from 12 illustrated worlds and 16 characters and items. The kit supplies touch controls, sounds and scoring. Try <a href="game.json" download="game.json">the starter game</a>.</p><p>For this first release, automatic publishing accepts Turncat game files. Custom scripts, outside URLs, uploads of external art or sound, network calls and new permissions are unsupported. Have your assistant adapt an existing idea to the kit.</p></details>
- <details><summary>Connect an AI assistant</summary><p>In an assistant that supports custom remote MCP servers, add the URL below with no login. The connector gives your assistant the game guide and a tool to test a game and make a preview link. It has no access to your account. Availability depends on your assistant and plan.</p>
+<h2>Publishing guide</h2>
+<details><summary>What can I upload?</summary>
+<p>Upload your finished game as one HTML file or one ZIP. Put index.html in the root with its scripts, art, music and other dependencies. There’s no required game engine, art style, scoring system, level count, template or account integration.</p>
+<p>Keep the upload under 12 MiB, the extracted game under 24 MiB, each file at most 8 MiB and use up to 256 files. For review keep PNG, JPEG and WebP files up to 4 MiB each and under 16 megapixels, audio clips up to five minutes and video clips up to one minute. See the <a href="guide.md">complete file list and rules</a>.</p></details>
+<details><summary>How do I test before uploading?</summary><p>Use your engine’s web preview or a local web server. Try touch input and a narrow portrait window. Bundle all dependencies. The player runs in an isolated frame without external requests, redirects, account access, popups, device permissions or guaranteed browser storage.</p><p>Your AI can use the optional <a href="package.py" download>local preview and packaging helper</a>. No helper or plugin is required to publish.</p></details>
+<details><summary>How do I reach players?</summary><p>Every approved game gets a link on your profile. Turncat uses gameplay tags, player preferences and reactions to recommend games. New releases get opportunities to reach new players. Placement and audience size vary. Visits, touches and active time are measured automatically for players who share activity.</p></details>
+<details><summary>Connect an AI assistant</summary><p>In an assistant that supports custom remote MCP servers, add the URL below with no login. The connector gives your assistant the publishing guide and a tool to check file names and sizes before you upload. It has no access to your account. Availability depends on your assistant and plan.</p>
  <p><strong>ChatGPT</strong> · Open <a target="_blank" rel="noopener" href="https://chatgpt.com/plugins">Plugins</a>, choose + and add a custom MCP server. Name it Turncat. Describe it as a game design and playtest assistant.</p>
  <p><strong>Claude</strong> · Open <a target="_blank" rel="noopener" href="https://claude.ai/customize/connectors">Connectors</a> and choose Add → Custom → Web. Name it Turncat.</p>
- <p>Copy the server address below. After connecting, ask your AI to use turncat_guide and design a first level with you.</p><button id="mcp">https://turncat.com/api/mcp ⧉</button><p>You can also just copy the prompt. If your assistant cannot open links, attach the <a href="guide.md" download>AI guide</a> and <a href="schema.json" download>schema</a>.</p></details>
- <details><summary>How do reviews, revisions and appeals work?</summary><p>We validate the game file, simulate each level and check the title and game rules with Cloudflare Workers AI. Aim for an easy first win. We target a few minutes for normal reviews. Service delays never count as approval.</p><p>Correct the issues from My games and update the same project. To revise a live game, click Edit with AI, paste the brief in your chat and bring the new file back with Update. Previous releases stay playable during updates. After two returned versions, you can request a slower human review. You can withdraw a game at any time. Players can report games and block creators.</p></details>
- <details id="terms"><summary>Publishing rules and privacy</summary><p>Submit only original work you own or have permission to publish. By publishing, you authorize Bern Games to host, display and distribute this version in Turncat until you withdraw it. Turncat art is for use in Turncat games and their local previews.</p><p>Make it appropriate for teens. No hate, harassment, sexual content, realistic violence, dangerous challenges, personal information, scams, impersonation, copyrighted characters, spam, gambling, advertising or outside payments. Do not try to evade checks. Violations may result in removal or suspension.</p><p>Your generated maker name and live game files are public. Choose a synced passkey when signing in. We keep your passkey public key, versions, review outcomes, reports and activity for operation and safety. Your private key stays with your passkey provider. Preview links contain the game and are readable by anyone you send them to. The connector receives game data for validation. Local files stay local until you choose to publish.</p><p>Delete your creator account in My games → Manage profile. For account help, safety concerns or rights claims, email <a href="mailto:berngameshq@gmail.com">Bern Games</a>. Read the <a href="https://berngames.com/privacy">privacy policy</a>.</p></details>
- <details><summary>Technical reference</summary><p><a href="guide.md">AI guide</a> · <a href="schema.json">JSON schema</a> · <a href="game.json">Example file</a> · <a href="kit.mjs">Validator</a> · <a href="player.mjs">Game rules</a></p><pre id="spec"></pre></details>
+ <p>Copy the server address below. After connecting, ask your AI to use turncat_guide and turncat_check to prepare your browser export.</p><button id="mcp">https://turncat.com/api/mcp ⧉</button><p>You can also just copy the prompt. If your assistant cannot open links, attach the <a href="guide.md" download>AI guide</a> and <a href="schema.json" download>schema</a>.</p></details>
+ <details><summary>How do reviews, revisions and appeals work?</summary><p>We check the export, launch the game in a phone-sized browser and use AI to review samples of code, gameplay and media. Eligible releases go live automatically. We aim for minutes, but timing varies. A failed safety check never counts as approval.</p><p>Use My games to copy requested fixes to your AI and upload a replacement with Update. The last approved release stays available during review. You can request a slower human review after two returned versions. Players can report a game or block a creator.</p></details>
+<details id="terms"><summary>Publishing rules and privacy</summary><p>Only submit work you own or have permission to distribute. By publishing, you authorize Bern Games to host, display and distribute this version in Turncat until you withdraw it. Game files can be inspected by players. Never include credentials, confidential assets or player data.</p>
+<p>Keep games suitable for teens. No hate, harassment, exploitation, sexual content, realistic gore, dangerous challenges, scams, impersonation, spam, gambling, ads, tracking, outside payments or attempts to bypass review. Violations may result in removal or suspension.</p>
+<p>Upload sends the build to Cloudflare. Temporary preview links expire in an hour. Unsubmitted files are scheduled for deletion after 24 hours. Submitted files and safety records can remain after withdrawal. The maker name and approved games are public. We store your passkey public key, submission history, review results and activity. No passwords or biometrics are sent to Turncat. Keep a synced passkey.</p>
+<p>Delete your creator profile in My games → Manage profile. For safety or rights issues email <a href="mailto:berngameshq@gmail.com">Bern Games</a>. Read our <a href="https://berngames.com/privacy">privacy policy</a>.</p></details>
+<details><summary>Reference for your AI</summary><p><a href="guide.md">Full AI guide</a> · <a href="schema.json">Optional file inventory schema</a></p><pre id="spec"></pre></details>
 </section>
-<footer>Turncat · Bern Games Inc. <a href="/">Back to play ↑</a></footer>
-</main>
+<footer>Turncat · Bern Games Inc. <a href="/">Back to play ↑</a></footer></main>
 <dialog id="sheet"><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
-<div id="toast" hidden role="status"></div><input id="file" type="file" hidden accept=".json,application/json">
+<div id="toast" hidden role="status"></div><input id="file" type="file" hidden accept=".zip,.html,.htm,application/zip,text/html">
 </body></html>

@@ -58,7 +58,7 @@ export async function onRequest({request,env}:{request:Request,env:any}){
 }
 async function creatorLevels(db:any,id:any){
  if(typeof id!=='string'||!/^u[0-9a-f]{16}$/.test(id))return 0
- return (await db.prepare('SELECT levels FROM tc_feed WHERE id=?').bind(id).first())?.levels||0
+ return (await db.prepare('SELECT coalesce(levels,1) levels FROM tc_feed WHERE id=?').bind(id).first())?.levels||0
 }
 async function route(request:Request,env:any,platform:string,install?:string){
  const db=env.DB, params=new URL(request.url).searchParams

@@ -460,6 +460,12 @@ html,body{overflow:hidden}
 
 .makerGame #heads,.makerGame #follow{display:none!important}
 #sheet a.makeGame{display:flex;align-items:center;justify-content:center;background:#ffda50;color:#191820;border-radius:16px;min-height:46px;text-decoration:none;margin:12px auto;font-weight:950;width:100%}
+
+/* Published games keep their own viewport below the Turncat controls. */
+#stage .webGame{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 48px - var(--top));z-index:1;border:0;background:#10101e}
+.makerGame #resume{z-index:3}
+.makerGame #mast{background:#10101e;height:calc(48px + var(--top))}
+.makerGame #stars{font-size:12px}
 </style></head>
 <body><div id="shell">
 <div id="play">
@@ -494,4 +500,4 @@ html,body{overflow:hidden}
 <dialog id="sheet" aria-labelledby="sheetTitle"><header><div id="sheetTitle"></div><button data-icon="close" id="close" aria-label="Close"></button></header><div id="content"></div></dialog>
 <div id="msg" role="status" hidden></div>
 </div>
-<script type="module" src="play-1f52f910287d.js"></script></body></html>
+<script type="module" src="play-7719b123512d.js"></script></body></html>
