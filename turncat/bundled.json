@@ -1,0 +1,246 @@
+[
+  {
+    "id": "helix",
+    "name": "Helix Mine",
+    "tags": [
+      "timing",
+      "reflex",
+      "mining",
+      "neon",
+      "spectacle"
+    ]
+  },
+  {
+    "id": "thaw",
+    "name": "First Spring",
+    "tags": [
+      "builder",
+      "puzzle",
+      "strategy",
+      "cute",
+      "cozy",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "kingdom",
+    "name": "Crown World",
+    "tags": [
+      "strategy",
+      "RTS",
+      "tactics",
+      "puzzle",
+      "fantasy",
+      "bright"
+    ]
+  },
+  {
+    "id": "prism",
+    "name": "Prism Vault",
+    "tags": [
+      "shooter",
+      "arcade",
+      "space",
+      "neon",
+      "reflex"
+    ]
+  },
+  {
+    "id": "gold",
+    "name": "Liquid Gold",
+    "tags": [
+      "arcade",
+      "growth",
+      "movement",
+      "cute",
+      "bright",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "sands",
+    "name": "Gold Rush",
+    "tags": [
+      "physics",
+      "puzzle",
+      "mining",
+      "strategy",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "ink",
+    "name": "Scarlet Edge",
+    "tags": [
+      "timing",
+      "action",
+      "samurai",
+      "anime",
+      "ink",
+      "reflex"
+    ]
+  },
+  {
+    "id": "storm",
+    "name": "Stormweaver",
+    "tags": [
+      "puzzle",
+      "spatial",
+      "logic",
+      "magic",
+      "neon",
+      "calm"
+    ]
+  },
+  {
+    "id": "charge",
+    "name": "Sky Charge",
+    "tags": [
+      "runner",
+      "math",
+      "reflex",
+      "knights",
+      "fantasy",
+      "bright"
+    ]
+  },
+  {
+    "id": "drill",
+    "name": "Deep Drift",
+    "tags": [
+      "mining",
+      "strategy",
+      "routing",
+      "machines",
+      "fantasy",
+      "bright"
+    ]
+  },
+  {
+    "id": "rail",
+    "name": "Frostline",
+    "tags": [
+      "runner",
+      "driving",
+      "ice",
+      "bright",
+      "reflex"
+    ]
+  },
+  {
+    "id": "skipper",
+    "name": "Sun Skipper",
+    "tags": [
+      "timing",
+      "flight",
+      "arcade",
+      "cute",
+      "reflex"
+    ]
+  },
+  {
+    "id": "jelly",
+    "name": "Jelly Jam",
+    "tags": [
+      "puzzle",
+      "match",
+      "cute",
+      "bright"
+    ]
+  },
+  {
+    "id": "rook",
+    "name": "Rookfall",
+    "tags": [
+      "physics",
+      "strategy",
+      "puzzle",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "pagoda",
+    "name": "Petal Peak",
+    "tags": [
+      "timing",
+      "builder",
+      "anime",
+      "sunset"
+    ]
+  },
+  {
+    "id": "marsh",
+    "name": "Lily Leap",
+    "tags": [
+      "timing",
+      "cute",
+      "nature",
+      "bright"
+    ]
+  },
+  {
+    "id": "orbit",
+    "name": "Double Orbit",
+    "tags": [
+      "timing",
+      "arcade",
+      "space",
+      "neon",
+      "reflex"
+    ]
+  },
+  {
+    "id": "orchard",
+    "name": "Plum Drop",
+    "tags": [
+      "physics",
+      "merge",
+      "puzzle",
+      "cute",
+      "bright"
+    ]
+  },
+  {
+    "id": "vigil",
+    "name": "Night Watch",
+    "tags": [
+      "survival",
+      "shooter",
+      "arcade",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "relay",
+    "name": "Star Relay",
+    "tags": [
+      "puzzle",
+      "spatial",
+      "logic",
+      "neon",
+      "calm"
+    ]
+  },
+  {
+    "id": "tide",
+    "name": "Gem Tides",
+    "tags": [
+      "pvp",
+      "puzzle",
+      "territory",
+      "multiplayer",
+      "strategy"
+    ]
+  },
+  {
+    "id": "raid",
+    "name": "Giantfall",
+    "tags": [
+      "pve",
+      "cooperative",
+      "multiplayer",
+      "fantasy",
+      "strategy"
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import {surface} from './surface'
 import {Buffer} from 'node:buffer'
 import {readBytes} from './files'
 import {safePath} from '../games/flickvale/build/format.mjs'
@@ -26,6 +27,8 @@ const hook='<'+'script>'+String.raw`(()=>{
 export default {async fetch(req:Request,env:any){
  const url=new URL(req.url),miss=()=>new Response('Unavailable',{status:404,headers:{'Cache-Control':'no-store'}})
  if(req.method!=='GET'&&req.method!=='HEAD')return miss()
+ const native=url.pathname.match(/^\/surface\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/)
+ if(native)return surface(native[1],url.origin)
  const check=url.pathname.match(/^\/test\/([a-f0-9-]{36})$/)
  if(check)return new Response('<!doctype html><meta name="viewport" content="width=device-width"><style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" referrerpolicy="no-referrer" src="/p/'+check[1]+'/index.html"></iframe>',{headers:{'Content-Type':'text/html','Content-Security-Policy':"default-src 'none';frame-src 'self';style-src 'unsafe-inline';frame-ancestors 'none'",'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}})
  const m=url.pathname.match(/^\/(g|p)\/([a-f0-9-]{36})\/(.+)$/)

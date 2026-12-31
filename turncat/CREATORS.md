@@ -12,6 +12,12 @@ Players choose **Upload a game** on their profile or open [Studio](https://turnc
 6. Turncat.com loads up to 48 eligible projects including recent releases and a rotating sample. It prioritizes direct links. Public profiles list that maker’s available titles. A discovery slot and the same ranking function used by the rest of the feed expose new games. Reports and blocks affect visibility. Legacy and native players retain built-in games.
 7. Studio shows 30-day browser visits, active plays, unique starters, time, taps, repeat players, and players with completion signals. Likes, saves, shares, comments and requests are cumulative. Visits belong to a browser profile, not a verified individual. Score and completion integration is optional. Withdrawal removes the public game. Deleting a profile removes access, public alias and public games. Submission history and safety records can remain.
 
+## Mobile publishing and discovery
+
+The app opens Upload a game and My creator profile in the system browser. Creators use a separate passkey. Anyone can submit an HTML game or ZIP and must accept the rules before upload and confirm rights when publishing. Sign-in and upload stay on the website. The native feed and report endpoints use the same installation identity as gameplay. Reports hide the reported version and blocks suppress the creator. The disposable game player receives only a game version, pause and mute state. It has no app bridge. Only the trusted outer page returns activity, scores and completion. Scores remain client-reported.
+
+Keep bundled.json aligned with the public catalogue. Check /games, /play/<id>, /delete-account, both domain association files and the Play signing certificate when changing links or keys. Installations use the store identity com.berngames.turncat. Never point a production app at preview games.
+
 ## Operator handbook
 
 Use the Bern Games Cloudflare login from the website checkout. The CLI defaults to preview. Add `--production` only for an intended production operation. Do not paste private player reports in the public repository.

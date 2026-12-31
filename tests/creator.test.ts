@@ -1,4 +1,35 @@
 import {test,mock} from 'node:test'
+import web from '../turncat/worker'
+test('native creator isolation, consent, published links, reports and blocks',async()=>{
+ const {env,maker,publish,finish}=setup()
+ const cookie=await maker()
+ const upload=await web.fetch(new Request(origin+'/api/creators/upload',{method:'POST',headers:{cookie,origin},body:'<button>Test</button>'}),env)
+ assert.equal(upload.status,403)
+ const {game,version}:any=await (await publish(cookie,'Sprout')).json()
+ await finish()
+ const directory=await (await web.fetch(new Request(origin+'/games'),env)).text()
+ assert.ok(directory.includes('/play/'+game)&&directory.includes('Sprout')&&directory.includes('Lily Leap')&&!directory.includes('Crown Clash'))
+ const link=await web.fetch(new Request(origin+'/play/'+game+'?beat=37'),env)
+ assert.equal(link.headers.get('location'),origin+'/?beat=37#'+game)
+ const surface=await files.fetch(new Request(host+'/surface/'+version),env)
+ assert.match(await surface.text(),/sandbox="allow-scripts"/)
+ assert.match(surface.headers.get('content-security-policy')!,/frame-ancestors 'none'/)
+ for(const app of ['capacitor://localhost','https://localhost']){
+  const id=randomUUID()
+  const req=(path:string,method='GET',data?:unknown,key=id)=>web.fetch(new Request(origin+'/api/creators/'+path,{method,headers:{origin:app,'X-BG-Install':key,'Content-Type':'application/json'},body:JSON.stringify(data)}),env)
+  assert.equal((await req('feed','OPTIONS')).status,204)
+  assert.equal((await req('feed','GET',undefined,'bad')).status,403)
+  assert.equal((await req('me')).status,403)
+  assert.equal((await req('upload','POST',{})).status,403)
+  const feed=await req('feed')
+  assert.equal(feed.headers.get('access-control-allow-origin'),app)
+  assert.equal((await feed.json() as any).games[0].id,game)
+  const report=await req('safety','POST',{game,version,reason:app.startsWith('https')?'unsafe':'block'})
+  assert.equal(report.status,200);assert.equal(report.headers.has('set-cookie'),false)
+  assert.equal((await (await req('feed?first='+game)).json() as any).games.length,0)
+  assert.equal((await (await req('feed','GET',undefined,randomUUID())).json() as any).games.length,1)
+ }
+})
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
@@ -49,7 +80,7 @@ function setup(){
  }
  const upload=async(cookie:string,title:string)=>{
   const data='<!doctype html><title>'+title+'</title><button>Play</button>'
-  return creators(new Request(origin+'/api/creators/upload',{method:'POST',headers:{cookie,origin,'Content-Type':'text/html','Content-Length':String(Buffer.byteLength(data))},body:data}),env,{})
+  return creators(new Request(origin+'/api/creators/upload',{method:'POST',headers:{cookie,origin,'X-Turncat-Rules':'web-1','Content-Type':'text/html','Content-Length':String(Buffer.byteLength(data))},body:data}),env,{})
  }
  const publish=async(cookie:string,title:string,game?:string)=>{
   const r=await upload(cookie,title)

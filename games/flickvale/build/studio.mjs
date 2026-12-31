@@ -57,13 +57,22 @@ function play(g,id,old=false){
  $('change').textContent=old?'Upload update':'Change file'
  mount(g.url);$('make').scrollIntoView({block:'start'})
 }
-async function read(file){
+async function read(file,accepted=false){
  if(!file)return
  if(!/\.(zip|html?)$/i.test(file.name)||!file.size||file.size>limits.upload)return toast('Choose a ZIP or HTML file up to 12 MiB.')
  if(!profile.creator)return login(()=>read(file))
+ if(!accepted){
+  sheet('Before uploading','This preview stays private until you submit it and it passes review.')
+  const link=node(content,'a','Read publishing rules ↗');link.href='/build/?rules#terms';link.target='_blank';link.rel='noopener'
+  const label=node(content,'label'),box=node(label,'input');box.type='checkbox'
+  node(label,'span','I have permission to upload this game and agree to the publishing rules.')
+  const go=button(content,'Upload for preview',()=>read(file,true),'action')
+  go.disabled=true;box.onchange=()=>go.disabled=!box.checked
+  return
+ }
  sheet('Checking your export','Uploading '+file.name+' for your private preview…')
  try{
-  const r=await fetch('/api/creators/upload',{method:'POST',headers:{'Content-Type':/\.zip$/i.test(file.name)?'application/zip':'text/html'},body:file})
+  const r=await fetch('/api/creators/upload',{method:'POST',headers:{'X-Turncat-Rules':'web-1','Content-Type':/\.zip$/i.test(file.name)?'application/zip':'text/html'},body:file})
   const j=await r.json()
   if(!r.ok)throw Error(j.error||'Upload failed. Try again.')
   play(j,editing)

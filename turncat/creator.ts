@@ -9,14 +9,14 @@ import {upload} from './packages'
 const gameId=/^u[0-9a-f]{16}$/
 const fail=(error:string,status=400)=>json({error},status)
 const viewer=(r:Request)=>r.headers.get('Cookie')?.match(/(?:^|;\s*)bg_player=([0-9a-f-]{36})(?:;|$)/i)?.[1]||''
-export async function creators(request:Request,env:any,ctx:any){
+export async function creators(request:Request,env:any,ctx:any,install?:string){
  const db=env.DB,url=new URL(request.url),path=url.pathname,now=Date.now()
  const stmt=(s:string,...v:any[])=>v.length?db.prepare(s).bind(...v):db.prepare(s)
  const rows=async(s:string,...v:any[])=>(await stmt(s,...v).all()).results
  if(request.method==='GET'){
   if(path==='/api/creators/feed'){
    const first=url.searchParams.get('first')||''
-   const id=viewer(request)
+   const id=install||viewer(request)
    const maker=url.searchParams.get('maker')||''
    const feed=await catalog(db,maker,id,gameId.test(first)?first:'')
    return json({games:await metrics(db,feed),host:env.GAME_HOST})
@@ -27,10 +27,11 @@ export async function creators(request:Request,env:any,ctx:any){
   const games=await rows("SELECT g.id,g.live,g.locked,v.id version,v.state,v.note,v.spec,v.created,EXISTS(SELECT 1 FROM tc_actions WHERE version=v.id) decided,(SELECT count(*) FROM tc_versions t WHERE t.game=g.id AND t.state='fix') returns FROM tc_games g JOIN tc_versions v ON v.id=g.latest WHERE g.owner=? ORDER BY v.created DESC LIMIT 100",c.id)
   return json({creator:c.alias,games:await metrics(db,games)})
  }
- if(request.method!=='POST'||!sameOrigin(request))return fail('Open Turncat to continue.',403)
+ if(request.method!=='POST'||!(install?path==='/api/creators/safety':sameOrigin(request)))return fail('Open Turncat to continue.',403)
  if(path==='/api/creators/upload'){
   const maker=await session(db,request)
   if(!maker)return fail('Sign in to upload your game.',401)
+  if(request.headers.get('X-Turncat-Rules')!=='web-1')return fail('Review and accept the publishing rules before uploading.',403)
   return upload(request,env,maker.id)
  }
  let b
@@ -46,7 +47,7 @@ export async function creators(request:Request,env:any,ctx:any){
   const game=await stmt('SELECT owner,version FROM tc_feed WHERE id=? AND version=?',b.game,b.version).first()
   if(!game)return fail('This version is no longer available.',404)
   if(!await limit(request,db,'tcReport',50))return fail('Too many requests. Try later.',429)
-  const {id,headers}=await player(request,db)
+  const {id,headers}=install?{id:install,headers:{}}:await player(request,db)
   if(b.reason==='block')await stmt('INSERT OR IGNORE INTO tc_blocks VALUES(?,?)',id,game.owner).run()
   else await db.batch([
    stmt("INSERT OR IGNORE INTO tc_reports VALUES(?,?,?,?,'open')",game.version,id,b.reason,now),

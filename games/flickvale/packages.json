@@ -1,6 +1,6 @@
 {
   "sdk": 1,
-  "build": "7719b123512d",
+  "build": "f8d18c0d7d9f",
   "modules": {
     "gold.js": "chunks/gold-EMQGLZBN.js",
     "ink.js": "chunks/ink-2SMS375L.js",
